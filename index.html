@@ -1,0 +1,1708 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<meta name="description" content="時刻と座標だけを手がかりに引力の式を推定し、未知の軌道を検証する体験型の数値実験。自作の式や観測CSVでも試せます。">
+<meta name="referrer" content="no-referrer">
+<title>HAKUSHI 02  ◉  引力を解剖せよ</title>
+<style>
+:root{--ink:#10100f;--acid:#e3ff28;--red:#ff502e;--bone:#fffce7;--lilac:#b59bff;--muted:#bab9b1;--rule:#494941;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--ja:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",system-ui,sans-serif}
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--bone);font:500 16px/1.7 var(--ja);text-rendering:optimizeLegibility}::selection{background:var(--lilac);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button,summary,select{cursor:pointer;touch-action:manipulation}
+button{appearance:none;border:0;background:transparent;padding:0;font-weight:800;line-height:1.4}button:disabled{opacity:.62;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px dashed var(--lilac);outline-offset:4px}
+button:hover:enabled{color:var(--acid)}button:active:enabled{transform:translateY(2px)}
+[hidden]{display:none!important}code,.mono,output{font-family:var(--mono);font-variant-numeric:tabular-nums}h1,h2,h3,p,figure{margin:0}a{color:inherit}
+.frame{max-width:1650px;margin:auto;border-inline:1px solid #3c3c32}
+header{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 3.2%;gap:22px}
+.brand,.utils,.ctl,.meta,.recipe,.endbar,.sidefoot,.stat,.inputrow,.flying,.switches{display:flex;align-items:center}
+.brand{gap:16px;color:var(--acid)}.brand svg{display:block;width:212px;max-height:50px}.brand small{font:700 12px/1.22 var(--mono);letter-spacing:.08em;padding:1px 0;color:var(--bone)}
+.utils{height:100%;gap:26px;font-size:14px}.utils button{display:flex;gap:8px;align-items:center;min-height:44px}
+.sound i{display:inline-block;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);height:5px;width:22px}
+.sound[aria-pressed=true] i{background:linear-gradient(90deg,var(--acid),var(--acid));height:21px;clip-path:polygon(0 35%,11% 35%,11% 55%,20% 55%,20% 11%,29% 11%,29% 66%,39% 66%,39% 29%,48% 29%,48% 45%,58% 45%,58% 0,69% 0,69% 60%,80% 60%,80% 24%,90% 24%,90% 76%,100% 76%,100% 84%,0 84%)}
+.utils .open{background:var(--bone);color:var(--ink);padding:8px 16px;min-height:38px;box-shadow:3px 3px var(--lilac)}
+.open:enabled:hover{background:var(--acid);color:var(--ink)}.icon{font:1000 20px/1 var(--mono)}
+hero,main{display:grid;grid-template-columns:56fr 44fr;border-block:2px solid var(--bone);position:relative;isolation:isolate}
+.art{position:relative;background:var(--acid);overflow:hidden;display:grid;place-items:center;min-width:0;min-height:0}
+#plate{display:block;width:100%;aspect-ratio:820/740;height:auto;object-fit:contain;cursor:crosshair}
+.art:before,.art:after{content:'';position:absolute;pointer-events:none;left:0;right:0;height:14px;z-index:2;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10px)}
+.art:before{top:0}.art:after{bottom:0}.art .under{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.5}
+figure>canvas{position:relative;z-index:1}figcaption{display:contents}
+.plateTag,.serial,.legend{position:absolute;z-index:3;font:900 12px/1.3 var(--mono);pointer-events:none}
+.plateTag{left:3.3%;top:5%;padding:5px 11px;background:var(--ink);color:var(--acid);letter-spacing:.06em;transform:rotate(-4deg)}
+.serial{top:4%;right:2%;background:var(--ink);color:var(--bone);font-size:12px;padding:4px 8px;letter-spacing:.03em}
+.legend{bottom:4.6%;left:3%;color:var(--ink);font:800 13px/1.4 var(--ja);background:var(--bone);padding:4px 12px;border:2px solid;box-shadow:3px 3px var(--ink)}
+.panel{position:relative;min-width:0;display:flex;flex-direction:column;gap:22px;justify-content:space-between;padding:clamp(26px,3vw,49px) clamp(28px,3.9vw,64px);background:var(--ink);container-type:inline-size}
+.panel::before{content:'';position:absolute;top:0;left:-12px;height:100%;width:13px;pointer-events:none;z-index:4;background:var(--ink);clip-path:polygon(100% 0,100% 100%,25% 100%,90% 97%,0 96%,72% 93%,12% 91%,75% 87%,29% 81%,82% 80%,0 79%,77% 76%,53% 70%,87% 68%,36% 63%,83% 59%,7% 56%,77% 53%,17% 46%,73% 45%,36% 44%,55% 39%,0 35%,88% 32%,38% 29%,98% 27%,34% 25%,72% 20%,28% 18%,74% 14%,8% 9%,69% 7%,14% 5%,79% 4%,39% 0)}
+.meta{justify-content:space-between;gap:10px;letter-spacing:.08em;font:800 12px/1.5 var(--mono)}
+#phase{color:var(--acid)}.barcode{width:82px;height:21px;background:repeating-linear-gradient(90deg,currentColor 0 2px, transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px,currentColor 8px 13px,transparent 13px 16px,currentColor 16px 17px,transparent 17px 21px)}
+#intro h1{font:1000 clamp(38px,17cqw,104px)/1.055 var(--ja);letter-spacing:-.08em;transform:skewX(-9deg);-webkit-text-stroke:.032em currentColor;margin:.07em 0 .35em .07em}
+#intro h1 span{display:inline-block;color:var(--ink);position:relative;isolation:isolate;padding:.05em .12em .08em 0;transform:rotate(-3deg)}
+#intro h1 span:before{content:'';position:absolute;z-index:-1;inset:.05em -.11em .005em -.09em;background:var(--lilac);clip-path:polygon(1% 4%,95% 0,100% 10%,98% 73%,99% 96%,41% 96%,0 100%,2% 72%)}
+#intro h1 b{display:inline-block;color:var(--red);font-size:1.14em;line-height:.6;transform:rotate(12deg) translate(.13em,.08em);-webkit-text-stroke:0}
+.copy{font-size:clamp(15px,3.8cqw,21px);font-weight:600;line-height:1.76;letter-spacing:.018em;max-width:28em}
+.stat{justify-content:space-between;font-size:13px;color:var(--muted);padding:9px 0 0;border-top:1px solid var(--rule);gap:9px}
+.stat+.stat{border:0;padding-top:4px}.stat b{font:800 15px var(--mono);color:var(--bone);text-align:right}
+.ctl{gap:13px}.action{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;flex:1;padding:17px 6%;background:var(--acid);color:var(--ink);font-size:clamp(18px,5cqw,29px);line-height:1.25;letter-spacing:-.035em;box-shadow:5px 5px var(--red)}
+.action:hover:enabled{background:var(--bone);color:var(--ink);box-shadow:4px 4px var(--lilac)}
+.arrow{width:1.75em;height:.91em;stroke:currentColor;stroke-width:4px;fill:none}
+.sidefoot{justify-content:space-between;font-size:14px;padding-top:15px;gap:10px;flex-wrap:wrap}
+.sidefoot button,.reveal{text-decoration:underline;text-decoration-color:#78786c;text-underline-offset:.32em;min-height:30px}
+#flash{font-size:14px;line-height:1.58;color:var(--lilac);margin:0 0 12px}
+#result h2,#working h2,#flight h2{font-size:clamp(26px,9.2cqw,61px);line-height:1.19;letter-spacing:-.055em;font-weight:1000;transform:skew(-7deg)}
+#working h2{font-size:clamp(34px,12cqw,70px);color:var(--acid)}.sub{font-size:clamp(14px,3.2cqw,18px);line-height:1.7;margin-top:16px}
+.eq{background:var(--lilac);color:var(--ink);transform:rotate(-1.35deg);font:800 clamp(16px,5.9cqw,35px)/1.35 var(--mono);letter-spacing:-.065em;padding:15px 4%;margin:23px -1.4% 20px;overflow-wrap:anywhere;word-break:normal}
+.eq.long{font-size:clamp(15px,4.4cqw,25px)}.eq sup{font-size:.68em;line-height:0}
+#correct{color:var(--acid);overflow-wrap:anywhere;font:700 16px/1.6 var(--mono);margin-top:10px}
+#rail{height:15px;position:relative;background:repeating-linear-gradient(115deg,#3a3937 0 5px,transparent 5px 10px);margin-top:28px;overflow:hidden}
+#rail i{display:block;width:35%;height:100%;background:var(--red);animation:go 1.25s linear infinite alternate}
+@keyframes go{to{transform:translateX(190%)}}
+.switches{gap:8px;margin-top:17px}.switches button{border:1px solid var(--muted);flex:1;padding:12px 1px;font:700 17px var(--mono)}
+.switches [aria-pressed=true]{color:var(--ink);background:var(--lilac);border-color:var(--lilac)}.switches [aria-pressed=true]:enabled:hover{color:var(--ink)}
+.flying{gap:16px;margin-top:12px;font-size:14px}
+.strip{overflow:hidden;white-space:nowrap;background:var(--red);color:var(--ink);text-align:center;border-bottom:2px solid var(--ink);font:1000 18px/42px var(--mono);letter-spacing:.02em}
+.strip div{display:inline-block;animation:tape 29s linear infinite;will-change:transform}
+@keyframes tape{to{transform:translateX(-50%)}}
+.controls{background:var(--bone);color:var(--ink);padding:20px 4% 16px}
+details{border-top:2px solid var(--ink)}.controls details:first-child{border-top:0}
+summary{display:flex;align-items:center;gap:3%;font-size:clamp(17px,1.45vw,23px);line-height:1.5;padding:20px 0;font-weight:900;list-style:none}
+summary::-webkit-details-marker{display:none}summary::before{content:attr(data-n);font:900 14px var(--mono)}summary::after{content:'+';font:800 27px var(--mono);margin-left:auto}
+details[open] summary::after{content:'−'}summary:hover{color:#6d259f}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;padding:4px 0 30px;font-size:15px}
+.body>*{min-width:0}.body h3{margin:1em 0 .45em;font-size:19px;letter-spacing:-.04em}.body h3:first-child{margin-top:0}
+.body p+p{margin-top:12px}.body p{line-height:1.84}.body code{font-size:14px;padding:.1em .24em;background:#e9e6d9;overflow-wrap:anywhere}
+.small{font-size:13px;line-height:1.7}.inputrow{align-items:stretch;gap:8px;margin:12px 0}.inputrow>*{min-width:0}
+input,textarea,select{color:var(--ink);background:white;min-height:43px;border:2px solid var(--ink);font-size:16px;padding:8px;max-width:100%;color-scheme:light}
+input[type=text],textarea{width:100%;font-family:var(--mono)}textarea{resize:vertical;display:block;margin-top:12px;min-height:106px}
+input[type=file]{display:block;width:100%;font-size:14px}
+.solid,.outline{font-size:14px;min-height:44px;padding:11px 18px;border:2px solid var(--ink)}
+.solid{background:var(--ink);color:var(--acid)}.solid:hover:enabled,.outline:hover:enabled{background:var(--acid);color:var(--ink)}
+select{margin:10px 0}.body .wide{display:block;width:100%}
+table{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--ink);font:600 14px/1.56 var(--mono)}td,th{text-align:left;padding:9px 4px;vertical-align:middle;border-bottom:1px solid #aba995;overflow-wrap:anywhere}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}th{font:800 13px var(--ja)}tr:first-child td{background:var(--acid)}th:nth-child(2){width:28%}th:last-child{width:17%}
+#plot{display:block;max-width:100%;width:100%;background:var(--bone);aspect-ratio:1.76}
+#formError{color:#8a1f14;font-weight:800}
+.endbar{justify-content:space-between;font:800 12px/1.5 var(--mono);padding:19px 4%;gap:10px;color:var(--acid)}
+#top{padding:7px 12px;border:1px solid;white-space:nowrap}
+@media(min-width:901px) and (max-width:1120px){.panel{gap:16px;padding:25px 31px}#intro h1{font-size:15.7cqw}.utils{gap:15px}.copy{font-size:15px}.eq{margin-block:16px}.sub{font-size:14px}.action{padding-block:14px}}
+@media(max-width:900px){
+  header{height:58px;gap:12px;padding:0 4vw}.brand small{display:none}.brand svg{width:min(34vw,184px)}.utils{gap:17px;font-size:13px}
+  main{display:flex;flex-direction:column}.art{height:min(60svh,80vw);min-height:250px}
+  #plate{position:absolute;width:min(98%,66.49svh);min-width:277px;max-height:none}
+  .panel{padding:23px max(5.8%,calc((100vw - 630px)/2));gap:18px}.panel::before{display:none}
+  #intro h1{font-size:11.4cqw;margin:0 0 .42em}#intro h1 br{display:none}#intro h1 span{margin-left:.17em}
+  #intro h1 b{font-size:1em}.copy{max-width:none;font-size:clamp(15px,3.75vw,18px)}.body{display:block}.body>*+*{margin-top:26px}.eq{margin:13px 0}.eq.long{font-size:17px}
+  #result h2,#working h2,#flight h2{font-size:clamp(24px,7.5vw,37px)}.action{padding:14px 6%;font-size:clamp(19px,5.1vw,22px)}
+  .strip{font-size:15px;line-height:36px}.meta{font-size:11px}.sidefoot{font-size:13px;padding-top:12px}.sub{margin-top:10px}.endbar{font-size:11px}
+}
+@media(max-width:600px){
+  .utils{gap:14px}.utils .open{padding:6px 10px;font-size:12px;min-height:32px}
+  .utils .icon,.sound i,.sound .pre,.mhide{display:none}.sound,.utils #motion{font-size:12px}
+  .plateTag,.serial{font-size:10px}.legend{font-size:11px;bottom:5%;padding:2px 7px}
+  .art:before,.art:after{height:8px}.panel{padding:16px 5.8%;gap:15px}.stat{font-size:12px;padding-top:7px}.stat b{font-size:13px}
+  .inputrow{flex-wrap:wrap}.body{font-size:14px}.controls{padding:6px 5%}.barcode{height:14px;width:65px}
+}
+@media(max-width:370px){.brand svg{width:29vw}.utils{gap:10px}header{padding:0 3.2vw}.stat{font-size:11px}td,th{font-size:12px}.sidefoot{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+body.still *{animation:none!important}
+</style></head>
+<body>
+<noscript>ファイルを保存し、JavaScript が有効なブラウザで開いてください。</noscript>
+<div class="frame">
+<header>
+<div class="brand"><svg role="img" aria-label="HAKUSHI" viewBox="0 -16 3143 734" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path stroke="currentColor" stroke-width="16" d="M504.0 0H618.0Q623.0 0 626.28 3.5Q629.56 7 628.96 12L600.04 688Q599.44 693 596.22 696.5Q593.0 700 588.0 700H474.0Q469.0 700 465.72 696.5Q462.44 693 463.04 688L475.2 415Q474.8 410 470.8 410H373.8Q367.8 410 368.2 415L357.03999999999996 688Q356.44 693 352.72 696.5Q349.0 700 344.0 700H231.0Q226.0 700 222.72 696.5Q219.44 693 220.04 688L248.96 12Q249.56 7 252.78 3.5Q256.0 0 261.0 0H374.0Q385.0 0 385.96000000000004 12L373.72 284Q374.12 289 378.12 289H475.12Q479.12 289 480.72 284L491.96 12Q492.56 7 495.78 3.5Q499.0 0 504.0 0ZM944.12 689 932.44 593Q933.28 591 931.16 589.5Q929.04 588 927.04 588H804.04Q798.04 588 798.44 593L778.12 689Q776.0 700 765.0 700H652.0Q640.0 700 642.96 687L813.88 11Q816.0 0 827.0 0H958.0Q968.0 0 970.88 11L1082.96 687L1083.2 690Q1084.0 700 1073.0 700H956.0Q945.0 700 944.12 689ZM826.3199999999999 479H913.3199999999999Q918.3199999999999 479 917.9200000000001 474L884.0799999999999 201Q882.84 198 880.84 198.0Q878.84 198 878.0799999999999 201L822.92 474Q821.3199999999999 479 826.3199999999999 479ZM1126.04 688 1154.96 12Q1155.56 7 1158.78 3.5Q1162.0 0 1167.0 0H1280.0Q1291.0 0 1291.96 12L1281.12 264Q1280.44 268 1282.98 268.5Q1285.52 269 1286.2 265L1422.72 9Q1427.0 0 1437.0 0H1557.0Q1564.0 0 1566.28 3.5Q1568.56 7 1565.12 14L1409.16 302Q1408.24 303 1407.8600000000001 304.5Q1407.48 306 1407.6399999999999 308L1543.88 686L1545.2 690Q1546.0 700 1535.0 700H1413.0Q1403.0 700 1400.28 691L1310.32 429Q1310.08 426 1307.62 426.5Q1305.16 427 1303.32 429L1273.48 481Q1272.56 482 1271.6799999999998 483.5Q1270.8 485 1270.96 487L1263.04 688Q1262.44 693 1258.72 696.5Q1255.0 700 1250.0 700H1137.0Q1132.0 700 1128.72 696.5Q1125.44 693 1126.04 688ZM1593.96 537Q1592.04 513 1593.08 501L1613.96 12Q1614.56 7 1617.78 3.5Q1621.0 0 1626.0 0H1739.0Q1750.0 0 1750.96 12L1729.2 515Q1728.6 520 1729.32 529Q1731.4 555 1745.68 571.0Q1759.96 587 1781.96 587Q1806.96 587 1822.8600000000001 567.0Q1838.76 547 1840.2 515L1861.96 12Q1862.56 7 1865.78 3.5Q1869.0 0 1874.0 0H1988.0Q1993.0 0 1996.28 3.5Q1999.56 7 1998.96 12L1978.08 501Q1974.6 595 1919.12 651.5Q1863.6399999999999 708 1776.6399999999999 708Q1698.6399999999999 708 1649.42 661.5Q1600.2 615 1593.96 537ZM2032.16 552Q2031.44 543 2032.0 525L2033.68 496Q2034.28 491 2037.5 487.5Q2040.72 484 2045.72 484H2156.72Q2167.72 484 2168.68 496L2167.44 518Q2166.76 522 2167.4 530Q2169.48 556 2183.7200000000003 571.5Q2197.96 587 2218.96 587Q2244.96 587 2261.74 565.5Q2278.52 544 2275.96 512Q2273.88 486 2255.2799999999997 466.0Q2236.68 446 2185.56 407Q2143.0 375 2115.96 349.5Q2088.92 324 2068.58 288.5Q2048.24 253 2044.56 207Q2039.52 144 2063.1 95.0Q2086.68 46 2133.02 19.0Q2179.36 -8 2239.36 -8Q2316.36 -8 2365.42 36.5Q2414.48 81 2420.4 155Q2421.12 164 2420.7200000000003 184L2419.64 208Q2419.04 213 2415.3199999999997 216.5Q2411.6 220 2406.6 220H2295.6Q2290.6 220 2287.3199999999997 216.5Q2284.04 213 2284.64 208L2285.48 181Q2286.16 177 2285.44 168Q2283.44 143 2269.74 128.0Q2256.04 113 2234.04 113Q2208.04 113 2192.26 134.5Q2176.48 156 2179.36 192Q2181.28 216 2199.5 237.5Q2217.72 259 2264.68 296Q2318.04 338 2345.58 363.5Q2373.12 389 2390.52 419.0Q2407.92 449 2411.04 488Q2411.68 496 2411.2799999999997 516Q2407.32 604 2352.48 656.0Q2297.64 708 2212.64 708Q2135.64 708 2086.7 665.0Q2037.76 622 2032.16 552ZM2740.0 0H2854.0Q2859.0 0 2862.2799999999997 3.5Q2865.56 7 2864.96 12L2836.04 688Q2835.44 693 2832.2200000000003 696.5Q2829.0 700 2824.0 700H2710.0Q2705.0 700 2701.7200000000003 696.5Q2698.44 693 2699.04 688L2711.2 415Q2710.8 410 2706.8 410H2609.8Q2603.8 410 2604.2 415L2593.04 688Q2592.44 693 2588.7200000000003 696.5Q2585.0 700 2580.0 700H2467.0Q2462.0 700 2458.7200000000003 696.5Q2455.44 693 2456.04 688L2484.96 12Q2485.56 7 2488.7799999999997 3.5Q2492.0 0 2497.0 0H2610.0Q2621.0 0 2621.96 12L2609.72 284Q2610.12 289 2614.12 289H2711.12Q2715.12 289 2716.7200000000003 284L2727.96 12Q2728.56 7 2731.7799999999997 3.5Q2735.0 0 2740.0 0ZM2908.04 688 2936.96 12Q2937.56 7 2940.7799999999997 3.5Q2944.0 0 2949.0 0H3062.0Q3073.0 0 3073.96 12L3045.04 688Q3044.44 693 3040.7200000000003 696.5Q3037.0 700 3032.0 700H2919.0Q2914.0 700 2910.7200000000003 696.5Q2907.44 693 2908.04 688Z"/><path d="M0 458H360L206 509H17ZM64 339H380L237 389H78ZM129 219H362L252 267H150Z"/></svg><small>VOL. 02<br>軌 道 実 験 室</small></div>
+<div class="utils">
+<button class="sound" id="sound" aria-label="実験音を切り替える" aria-pressed="false"><i></i><span id="soundText">音 OFF</span></button>
+<button id="motion" aria-pressed="false">静止</button>
+<button id="open" class="open"><b class="icon">↙</b> 実験設定</button>
+</div></header>
+<main>
+<figure class="art" id="art">
+<canvas id="plate" width="1148" height="1036" role="img" aria-label="星を中心にした試験機の観測軌道"></canvas>
+<figcaption><span class="plateTag" id="tag">STAR  /  01</span><span class="serial" id="serial">FIG. 01</span>
+<span class="legend" id="legend">● 観測軌道</span></figcaption>
+</figure>
+<section class="panel">
+<div class="meta"><span id="phase">01  /  OBSERVE</span><span class="barcode" aria-hidden="true"></span></div>
+<div aria-live="polite" aria-atomic="true">
+<div id="intro">
+<h1>引力を<br><span>解剖せよ</span><b aria-hidden="true"><svg viewBox="0 0 100 100" style="width:.91em;height:.91em;vertical-align:baseline" fill="none" stroke="currentColor" stroke-width="12"><path d="M50 1V99M21 10L79 90M3 35L97 65M3 65L97 35M21 90L79 10"/></svg></b></h1>
+<p class="copy" id="lead">残されたのは、時刻と座標だけ。<br>軌道から、この星の引力を式にする。</p>
+</div>
+<div id="working" hidden><h2 id="verb"></h2><div id="rail"><i></i></div><p class="sub" id="worknote"></p></div>
+<div id="result" hidden>
+<h2 id="verdict"></h2>
+<div id="expression" class="eq"></div>
+<p id="meaning" class="sub"></p>
+<button class="reveal" id="reveal">仕込んだ式を開く ＋</button>
+<div id="correct" hidden></div>
+</div>
+<div id="flight" hidden>
+<h2 id="arrival"></h2>
+<p id="range" class="sub"></p>
+<div class="switches" id="deltas" aria-label="発射角の調整">
+<button data-angle="-0.5" aria-pressed="false">−0.5°</button><button data-angle="0" aria-pressed="true">基準</button><button data-angle="0.5" aria-pressed="false">+0.5°</button>
+</div>
+<p class="small" id="aimInfo"></p>
+</div>
+</div>
+<div id="readout"></div>
+<div>
+<p role="alert" id="flash" hidden></p>
+<div class="ctl"><button class="action" id="go"><span id="actionText">法則を探す</span><svg viewBox="0 0 50 25" class="arrow" aria-hidden="true"><path d="M0 12.5 H46 M32 1 L46 12.5 L32 24"/></svg></button></div>
+<div class="sidefoot"><button id="next">別の星へ ↗</button><button id="secondary">自分の式・CSV を試す</button><button id="reset">初期化</button></div>
+</div>
+</section>
+</main>
+<div class="strip" aria-hidden="true"><div>　✸　OBSERVE　／　観 測　　↘　　DISCOVER　／　式 の 探 索　　↘　　CHALLENGE　／　反 証　　↘　　FLY　／　飛 行　　　　✸　OBSERVE　／　観 測　　↘　　DISCOVER　／　式 の 探 索　　↘　　CHALLENGE　／　反 証　　↘　　FLY　／　飛 行　　　　✸　OBSERVE　／　観 測　　↘　　DISCOVER　／　式 の 探 索　　↘　　CHALLENGE　／　反 証　　↘　　FLY　／　飛 行　　　　✸　OBSERVE　／　観 測　　↘　　DISCOVER　／　式 の 探 索　　↘　　CHALLENGE　／　反 証　　↘　　FLY　／　飛 行　　　</div></div>
+<section class="controls">
+<details id="settings"><summary data-n="01">実験設定　自作の式・CSV・ノイズ</summary>
+<div class="body">
+<div><h3>この星にだけ働く引力を作る</h3>
+<p>中心からの距離を <code>r</code>、中心に向かう加速度の大きさを <code>a(r)</code> とします。式は仮想の星にだけ渡します。探索プログラムには観測から算出した距離と加速度を渡します。</p>
+<div class="inputrow"><input id="custom" type="text" autocomplete="off" spellcheck="false" aria-label="仮想の星の加速度の式" placeholder="例　1.2/(r^2 + 0.25)" maxlength="140"></div>
+<p class="small">半角の + − * / ^ ( ) と sin、cos、exp、ln、sqrt、abs、pi が使えます。乗算記号を省略せずに書きます。0.28〜2.8 の範囲で正の値が必要です。探索側には同じ式が表現できない場合があります。</p>
+<div class="inputrow"><button id="apply" class="solid">この式で星を作る</button><button id="odd" class="outline">難問を入力</button></div>
+<h3>位置ノイズ</h3>
+<label for="noise">各座標の標準偏差　</label><select id="noise"><option value="0">なし</option><option value="0.00001">0.00001</option><option value="0.0001">0.0001</option><option value="0.001">0.001</option></select>
+<p class="small">仮想の星では各座標に独立な正規乱数を加えます。CSV では測定誤差の想定値として平滑化にのみ使います。設定は新しい星や読み込みにも適用されます。</p>
+</div>
+<div>
+<h3>座標だけで挑む</h3>
+<p><a href="HAKUSHI-blind.csv" download="HAKUSHI-blind.csv"><b>追試用の観測データを保存 ↓</b></a>　別のプログラムで計算した4本の軌道です。保存したファイルを下で選び、「CSV を読み込む」を押してください。</p>
+<p>CSV の先頭行を <code>track,t,x,y</code> とし、最後の軌道を検証用に残します。<code>t,x,y</code> の1軌道なら、先頭70%で探索し、残りを検証します。</p>
+<div class="inputrow"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" aria-label="観測CSVを選択"></div>
+<textarea id="paste" rows="4" spellcheck="false" aria-label="観測CSVを貼り付け" placeholder="track,t,x,y&#10;1,0,1,0&#10;1,0.01,0.99995,0.01&#10;…"></textarea>
+<div class="inputrow"><button id="import" class="solid">CSV を読み込む</button><button id="export" class="outline">今の座標を保存 ↓</button></div>
+<p class="small">原点が力の中心の無次元データ。距離 0.18〜10、時刻の刻み 0.00001〜0.5、各軌道は等間隔で70点以上。1軌道の場合は234点以上。最大10軌道、合計1万点、2 MB。CSV の検証には推定加速度を使います。ファイルは端末内で処理します。保存する探索記録には入力座標も含まれます。</p>
+</div>
+</div>
+<p id="formError" style="padding-bottom:18px" role="alert" hidden></p>
+</details>
+<details id="proof"><summary data-n="02">観測と推定式を照合する</summary>
+<p id="before">法則を探すと、ここに散布図、候補式、検証誤差が表示されます。</p>
+<div class="body" id="evidence" hidden>
+<div><h3>距離と中心加速度</h3>
+<canvas id="plot" width="870" height="494" role="img" aria-label="距離 r と中心加速度 a の観測点および推定曲線"></canvas>
+<p class="small">● 黒は学習点　╱ 赤は推定式　◆ 紫は検証点</p>
+<p id="summary"></p><p id="probe"></p><p id="cross"></p></div>
+<div><h3>候補式の比較</h3>
+<table><thead><tr><th>推定式 a(r)</th><th>学習誤差</th><th>複雑度</th></tr></thead><tbody id="rank"></tbody></table>
+<p class="small">1行目が採用候補です。観測範囲でほぼ同じ予測をする式をまとめて、上位8件まで示します。表示は有効数字6桁に丸め、検証には丸める前の係数を使います。</p>
+<div class="inputrow"><button id="download" class="solid">探索記録を保存 ↓</button></div></div>
+</div>
+</details>
+<details id="guide"><summary data-n="03">何を発見できるのか</summary>
+<div class="body">
+<div><h3>１　座標から加速度へ</h3>
+<p>星は平面の原点に固定し、引力は中心からの距離だけで決まると仮定します。時刻と位置から2階微分を推定し、中心方向に射影します。</p>
+<p><code>r = √(x²+y²)</code><br><code>a = −(x·x″ + y·y″) / r</code></p>
+<p>ノイズなしでは最大33点の中心差分、ノイズありでは幅を変える局所多項式を使用。端を除き、距離順に最大225点を抽出します。距離の変化が1.2%未満、接線加速度の比が4%超、中心向きの点が96%未満などの場合は判定を保留します。</p>
+<h3>２　数式を組み立てる</h3>
+<p>べき、対数、指数、三角関数、積や分母を組み合わせて項を作り、最大3項の和やその逆数、累乗などを探索します。係数のほか、一部のべき指数や周波数も連続値として調整します。誤差に複雑度の罰則を加え、説明力が同程度なら簡単な式を優先します。</p>
+<p>標本数は相関を考慮して最大60相当に抑えます。この値や判定基準は本実験の設計値です。</p></div>
+<div><h3>３　見ていない軌道で試す</h3>
+<p>探索を終えて式を固定してから、検証用に残した観測点を渡します。誤差は <code>√(残差の二乗和 / 観測値の二乗和)</code>。学習・検証の加速度誤差がそれぞれ2%未満、検証の接線成分比が4%未満であることを求めます。</p>
+<p>仮想の星では、検証軌道の初期条件から全軌道を積分し、位置誤差1%未満も確認します。さらに上位候補の予測が食い違う初速を13通りから探し、条件を満たす場合は追加試験を実行します。追加の位置誤差が2%以上なら判定を保留します。</p>
+<h3>４　星を回り込む</h3>
+<p>検証に通った式から発射速度と角度を計算します。星の半径は0.28、目標の最接近距離は中心から0.43、ゲート半径は0.005。近点と出発点それぞれの中心距離を固定し、偏角を積分して速度と発射角を求めます。出発後は仮想の星の力だけで飛びます。観測範囲の外で予測が崩れると、検証に通ってもゲートを外れます。</p>
+<p>データと整合する式は複数あり得ます。観測範囲や演算の制約を超えた普遍性は証明できません。眼と光条は演出で、軌道の座標は等縮尺です。</p></div>
+</div></details>
+</section>
+<footer class="endbar"><span>HAKUSHI　/　02　　SYMBOLIC REGRESSION</span><button id="top">↑ 上へ</button></footer>
+</div><script>
+'use strict';
+// Central acceleration in 2D. Track coordinates are relative to the force center.
+// Use a constant RK4 substep within each orbit so changes to the mesh do not
+// introduce artificial kinks into the observed positions.
+function orbit2D(force,initial,dt,n) {
+  const track=[];
+  let {x,y,vx,vy}=initial;
+  if (!(Number.isFinite(dt)&&dt>0&&Number.isFinite(n))) return track;
+  const count=Math.floor(n), sub=Math.max(1,Math.ceil(dt/0.00125)), h=dt/sub;
+  function coefficient(x,y){
+    const r=Math.sqrt(x*x+y*y);
+    return r>=.18&&r<=10?-force(r)/r:NaN;
+  }
+  for(let i=0;i<count;i++){
+    const r=Math.sqrt(x*x+y*y);
+    if (!(r>=.18&&r<=10&&Number.isFinite(vx)&&Number.isFinite(vy))) break;
+    track.push({t:i*dt,x,y});
+    if(i===count-1) break;
+    for(let j=0;j<sub;j++){
+      const c1=coefficient(x,y), ax1=x*c1,ay1=y*c1;
+      const x2=x+.5*h*vx, y2=y+.5*h*vy, u2=vx+.5*h*ax1, v2=vy+.5*h*ay1;
+      const c2=coefficient(x2,y2), ax2=x2*c2,ay2=y2*c2;
+      const x3=x+.5*h*u2, y3=y+.5*h*v2, u3=vx+.5*h*ax2, v3=vy+.5*h*ay2;
+      const c3=coefficient(x3,y3), ax3=x3*c3,ay3=y3*c3;
+      const x4=x+h*u3,y4=y+h*v3,u4=vx+h*ax3,v4=vy+h*ay3;
+      const c4=coefficient(x4,y4), ax4=x4*c4,ay4=y4*c4;
+      if(!Number.isFinite(c1)||!Number.isFinite(c2)||!Number.isFinite(c3)||!Number.isFinite(c4)) return track;
+      x+=h/6*(vx+2*(u2+u3)+u4); y+=h/6*(vy+2*(v2+v3)+v4);
+      vx+=h/6*(ax1+2*(ax2+ax3)+ax4); vy+=h/6*(ay1+2*(ay2+ay3)+ay4);
+    }
+  }
+  return track;
+}
+
+function derive(track,noise=0){
+  const n=track.length, rows=[];
+  if(n<7) return {rows,cross:0};
+  const dt=(track[n-1].t-track[0].t)/(n-1);
+  if(!Number.isFinite(dt)||dt<=0)throw new RangeError("時刻は昇順にしてください。");
+  for(let i=0;i<n;i++){
+    const p=track[i];
+    if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.t))
+      throw new RangeError("座標と時刻は有限の数値にしてください。");
+    if(Math.abs(p.t-track[0].t-i*dt)>Math.max(dt*1e-4,Number.EPSILON*Math.abs(p.t)*4))
+      throw new RangeError("等しい時間間隔の軌跡が必要です。");
+  }
+  const maxM=Math.floor((n-1)/2);
+  // Symmetric polynomial interpolation. Pair differences avoid catastrophic
+  // cancellation from the constant and linear terms.
+  const M=Math.min(maxM,16), w=[0];
+  let factor=1;
+  for(let j=1;j<=M;j++){
+    factor*=(M+1-j)/(M+j);
+    w.push((j%2?2:-2)*factor/(j*j));
+  }
+  function exact(i){
+    const {x,y}=track[i];let ax=0,ay=0;
+    for(let j=1;j<=M;j++){
+      const lo=track[i-j],hi=track[i+j];
+      ax+=w[j]*((hi.x-x)+(lo.x-x));
+      ay+=w[j]*((hi.y-y)+(lo.y-y));
+    }
+    return [x,y,ax/(dt*dt),ay/(dt*dt)];
+  }
+  // Construct a discrete orthonormal polynomial basis on -m,...,m (uniform
+  // weights). The recurrence also gives the second derivative at the center.
+  function basis(m){
+    const L=2*m+1, degree=Math.min(7,2*m-2), q=[];
+    let previous=new Float64Array(L), current=new Float64Array(L).fill(1/Math.sqrt(L));
+    let beta=0, slope=0, prevSlope=0, d2=0, prevD2=0;
+    for(let k=0;k<=degree;k++){
+      q.push({values:current,d2});
+      if(k===degree)break;
+      const next=new Float64Array(L);
+      let norm=0;
+      for(let j=0;j<L;j++){
+        next[j]=(j-m)*current[j]-beta*previous[j];norm+=next[j]*next[j];
+      }
+      norm=Math.sqrt(norm);
+      for(let j=0;j<L;j++)next[j]/=norm;
+      const nextSlope=(current[m]-beta*prevSlope)/norm;
+      const nextD2=(2*slope-beta*prevD2)/norm;
+      prevSlope=slope;slope=nextSlope;prevD2=d2;d2=nextD2;
+      previous=current;current=next;beta=norm;
+    }
+    return {m,q};
+  }
+  const kernels=[];
+  if(noise>0){
+    for(let m=Math.min(6,maxM);m<=Math.min(120,maxM);m=Math.max(m+1,Math.round(1.2*m)))
+      kernels.push(basis(m));
+  }
+  function smooth(i){
+    const mid=track[i];
+    let ans=null;
+    for(const {m,q} of kernels){
+      if(m>i||m>=n-i)break;
+      let x=mid.x,y=mid.y,ax=0,ay=0;
+      // Highest even and odd coefficients indicate where a sixth-degree
+      // central fit starts to lose local detail. Test both coordinates.
+      let tail=0;
+      for(let k=0;k<q.length;k++){
+        if(k%2 && k<q.length-2)continue;
+        const {values,d2}=q[k];
+        let px=0,py=0;
+        for(let j=0;j<values.length;j++){
+          const point=track[i+j-m];
+          px+=values[j]*(point.x-mid.x);py+=values[j]*(point.y-mid.y);
+        }
+        if(k>=q.length-2)tail+=px*px+py*py;
+        // Skip statistically weak high-order terms to limit noise amplification.
+        if(k>2&&px*px+py*py<3*noise*noise)continue;
+        x+=values[m]*px;y+=values[m]*py;
+        ax+=d2*px;ay+=d2*py;
+      }
+      if(ans&&tail>100*noise*noise)break;
+      ans=[x,y,ax/(dt*dt),ay/(dt*dt)];
+    }
+    return ans;
+  }
+  const margin=noise>0?Math.min(maxM,Math.max(6,Math.min(Math.floor(n/5),Math.ceil(.45/dt)))):M;
+  let tangential=0,total=0;
+  for(let i=margin;i<n-margin;i++){
+    const [x,y,ax,ay]=noise>0?smooth(i):exact(i);
+    const r=Math.hypot(x,y);
+    if(!(r>0))continue;
+    const a=-(ax*x+ay*y)/r, b=(ay*x-ax*y)/r;
+    rows.push({r,a,t:track[i].t});
+    tangential+=b*b;total+=ax*ax+ay*ay;
+  }
+  return {rows,cross:total>0?Math.sqrt(tangential/total):0};
+}
+
+// Plan a symmetric transfer from the estimated inward acceleration alone.
+// A turning point at r=q gives h=q*v (v is the speed there). The accumulated
+// polar angle from q to R is monotone in 1/v². One quadrature table suffices
+// for the entire scalar search, even for an expensive acceleration model.
+function aim(force){
+  const q=.43,R=1.7,N=128,gap=R-q,delta=Math.PI/(2*N);
+  const bins=[];
+  let prev=q,f0=force(q),pot=0,critical=q*f0;
+  if(!(f0>0&&Number.isFinite(f0)))return null;
+  // Endpoint limit at u=0 after the change of variables. Simpson's rule
+  // gives the other endpoint zero weight because dr/du vanishes there.
+  bins.push({k:1,pot:q*f0,dr:delta/3*Math.sqrt(2*gap*q),angular:1/q});
+  for(let j=1;j<=N;j++){
+    // r=q+(R-q) sin²(u) resolves the integrable singularity at periapsis.
+    const u=j*delta,r=q+gap*Math.sin(u)**2;
+    const f1=force(r),fm=force(.5*(r+prev));
+    if(!(f1>0&&fm>0&&Number.isFinite(f1)&&Number.isFinite(fm)))return null;
+    pot+=(r-prev)*(f0+4*fm+f1)/3; // twice the specific potential difference
+    const k=(r-q)*(r+q)/(r*r);
+    critical=Math.max(critical,pot/k);
+    if(j<N)bins.push({k,pot,dr:gap*Math.sin(2*u)*delta*(j%2?4:2)/3,angular:q/(r*r)});
+    f0=f1;prev=r;
+  }
+  if(!(critical>0&&Number.isFinite(critical)))return null;
+  function sweep(inv){
+    let angle=0;
+    for(const p of bins)angle+=p.dr*p.angular/Math.sqrt(p.k-inv*p.pot);
+    return angle;
+  }
+  let lo=0,hi=.999/critical;
+  const minAngle=sweep(lo),maxAngle=sweep(hi);
+  const standard=Math.PI/2+Math.atan2(.8,1.5);
+  const theta=Math.min(standard,maxAngle-.04);
+  if(!(theta>minAngle+.01&&Number.isFinite(theta)))return null;
+  for(let i=0;i<44;i++){
+    const mid=(lo+hi)/2;
+    if(sweep(mid)<theta)lo=mid;else hi=mid;
+  }
+  const inv=.5*(lo+hi);
+  let duration=0;
+  for(const p of bins)duration+=2*p.dr*Math.sqrt(inv/(p.k-inv*p.pot));
+  const sn=Math.sin(theta),cs=Math.cos(theta),tx=R*sn,ty=-R*cs;
+  const vt=q/(R*Math.sqrt(inv)),vr=Math.sqrt((1-q*q/(R*R))/inv-pot);
+  const vx=vr*sn+vt*cs,vy=vr*cs-vt*sn;
+  const speed=Math.hypot(vx,vy),angle=Math.atan2(vy,vx)*180/Math.PI;
+  if(!(duration>0&&speed>0&&Number.isFinite(speed+duration+angle)))return null;
+  return {x:-tx,y:ty,speed,angle,tx,ty,radius:.005,duration:duration*1.085};
+}
+
+// Once the plan is fixed, use the true field in open loop, with no feedback.
+function shoot(force,plan,delta=0){
+  const {speed,angle,tx,ty,radius,duration}=plan;
+  let {x,y}=plan;
+  const a=(angle+delta)*Math.PI/180,steps=480,h=duration/steps;
+  let vx=speed*Math.cos(a),vy=speed*Math.sin(a),closest=Math.hypot(x-tx,y-ty);
+  const points=[{x,y,t:0}];
+  function coeff(x,y){
+    const r=Math.sqrt(x*x+y*y);
+    return r>=.28&&r<=10?-force(r)/r:NaN;
+  }
+  for(let j=1;j<=steps;j++){
+    const c1=coeff(x,y),ax1=x*c1,ay1=y*c1;
+    const x2=x+.5*h*vx,y2=y+.5*h*vy,u2=vx+.5*h*ax1,v2=vy+.5*h*ay1;
+    const c2=coeff(x2,y2),ax2=x2*c2,ay2=y2*c2;
+    const x3=x+.5*h*u2,y3=y+.5*h*v2,u3=vx+.5*h*ax2,v3=vy+.5*h*ay2;
+    const c3=coeff(x3,y3),ax3=x3*c3,ay3=y3*c3;
+    const x4=x+h*u3,y4=y+h*v3,u4=vx+h*ax3,v4=vy+h*ay3;
+    const c4=coeff(x4,y4),ax4=x4*c4,ay4=y4*c4;
+    if(!Number.isFinite(c1+c2+c3+c4))break;
+    const dx=h/6*(vx+2*(u2+u3)+u4),dy=h/6*(vy+2*(v2+v3)+v4);
+    const ux=vx+h/6*(ax1+2*(ax2+ax3)+ax4),uy=vy+h/6*(ay1+2*(ay2+ay3)+ay4);
+    const r2=(x+dx)**2+(y+dy)**2;
+    if(!(r2>=.28*.28&&r2<=100&&Number.isFinite(ux+uy)))break;
+    // Hermite interpolation removes the nearest-sample bias for a narrow gate.
+    const d2=dx*dx+dy*dy;
+    if(d2>0){
+      let s=Math.max(0,Math.min(1,((tx-x)*dx+(ty-y)*dy)/d2));
+      if(s>0&&s<1){
+        const ex=x+s*s*(3-2*s)*dx+h*s*(1-s)*((1-s)*vx-s*ux)-tx;
+        const ey=y+s*s*(3-2*s)*dy+h*s*(1-s)*((1-s)*vy-s*uy)-ty;
+        s=Math.max(0,Math.min(1,s-(dx*ex+dy*ey)/d2));
+      }
+      const blend=s*s*(3-2*s),wa=h*s*(1-s)**2,wb=-h*s*s*(1-s);
+      const qx=x+blend*dx+wa*vx+wb*ux,qy=y+blend*dy+wa*vy+wb*uy;
+      closest=Math.min(closest,Math.hypot(qx-tx,qy-ty));
+    }
+    vx=ux;vy=uy;x+=dx;y+=dy;points.push({x,y,t:h*j});
+  }
+  return {points,closest,pass:closest<=radius};
+}
+
+// Deterministic symbolic regression. No world parameters or holdout data enter here.
+// Grammar: T(sum(c_i * atom_i)), with 1–3 different atoms. T is a power or exp.
+// Enumerate structures; tune continuous atom parameters on promising branches.
+function discover(rows) {
+  const data = rows.filter(d=>Number.isFinite(d.r)&&d.r>0&&Number.isFinite(d.a)&&d.a>0)
+                   .slice().sort((a,b)=>a.r-b.r);
+  const n=data.length, X=data.map(d=>d.r), Y=data.map(d=>d.a);
+  let count=0;
+  if (!n) return {models:[],count,identifiable:false};
+  const rms=Math.sqrt(Y.reduce((s,v)=>s+v*v,0)/n);
+  const fmt=x=>String(+x.toPrecision(6)).replace(/e\+?/g,'e');
+  const w=Y.map(y=>1/(.4*rms+.6*y)); // compromise between relative and absolute noise
+  const radii=X.filter((x,i)=>!i||x-X[i-1]>1e-8*x).length;
+  if (radii<3 || X[n-1]-X[0]<1e-5*X[n-1] || n<5) {
+    const models=[0,-1,-2,1].map(p=>{
+      let s=0,t=0;
+      for(let i=0;i<n;i++){const b=X[i]**p;s+=b*Y[i];t+=b*b}
+      const c=s/t, f=r=>c*r**p;
+      const err=Math.sqrt(X.reduce((a,x,i)=>a+(f(x)-Y[i])**2,0)/n)/rms;
+      return {expr:fmt(c)+({'0':'','-1':'/r','-2':'/r²','1':'·r'})[p],f,err,cost:1+Math.abs(p)};
+    });
+    return {models,count:models.length,identifiable:false};
+  }
+  const logX=X.map(Math.log), atoms=[], best=[], pool=new Map();
+  function add(kind,p,cost,f) {
+    atoms.push({kind,p,cost,f,v:X.map(x=>f(x,p))});
+  }
+  for(const p of [-4,-3,-2,-1.5,-1,-.5,0,.5,1,1.5,2,3,4])
+    add('pow',p,p===0?0:(Math.abs(p)===1?.12:.27)+(p%1?.5:0)+.45*Math.max(0,Math.abs(p)-2),(x,p)=>x**p);
+  const powers=atoms.length;
+  add('log',0,1,Math.log);
+  for(const p of [-2,-1,-.5,.5,1])add('exp',p,.65,(x,k)=>Math.exp(k*x));
+  for(const p of [1,2,3]){
+    add('sin',p,1.35,(x,k)=>Math.sin(k*x));
+    add('cos',p,1.35,(x,k)=>Math.cos(k*x));
+  }
+  // Recursively add composed features such as log(1+r²), r·exp(−r).
+  for(const j of [8,10]){
+    const r=atoms[j];
+    for(const op of [Math.log,Math.sqrt]){
+      const kind=op===Math.log?'ln1':'sqrt1';
+      add(kind,r.p,1.45,x=>op(1+r.f(x,r.p)));
+    }
+    add('shift'+r.p,1,1.45,(x,p)=>1/(r.f(x,r.p)+p));
+    for(const k of [13,15,19]) {
+      const b=atoms[k];
+      add('product'+b.kind,r.p,1.65,x=>r.f(x,r.p)*b.f(x,b.p));
+    }
+  }
+  function transform(z,h){
+    if (h===1)return z;
+    if (h===0)return Math.exp(z);
+    if (!(z>0))return NaN;
+    if (h===-1)return 1/z;
+    if (h===-.5)return 1/Math.sqrt(z);
+    if (h===-2)return 1/(z*z);
+    return z**h;
+  }
+  function solve(A,b,D) {
+    // Small positive-definite systems via Cholesky with rank check.
+    A=A.slice(); b=b.slice();
+    for(let i=0;i<D;i++){
+      for(let j=0;j<=i;j++){
+        let s=A[i*D+j];
+        for(let k=0;k<j;k++)s-=A[i*D+k]*A[j*D+k];
+        if(i===j){
+          if(!(s>A[i*D+i]*1e-13))return null;
+          A[i*D+i]=Math.sqrt(s);
+        } else {
+          A[i*D+j]=s/A[j*D+j]; b[i]-=b[j]*A[i*D+j];
+        }
+      }
+      b[i]/=A[i*D+i];
+    }
+    for(let i=D-1;i>=0;i--){
+      for(let j=i+1;j<D;j++)b[i]-=b[j]*A[j*D+i];
+      b[i]/=A[i*D+i];
+    }
+    return b;
+  }
+  function remember(list,m,limit) {
+    if(list.length===limit&&m.score>=list[limit-1].score)return;
+    let i=list.length;
+    while(i && list[i-1].score>m.score){list[i]=list[i-1];i--}
+    list[i]=m;
+    if(list.length>limit)list.pop();
+  }
+  // A BIC-like criterion, including a small operator/description-length penalty.
+  // Derivative estimates from overlapping position windows need not be independent.
+  // Conservatively cap effective sample size to avoid rewarding correlated noise.
+  const N=Math.min(n,Math.max(8,radii*2),60), penalty=Math.log(N)*1.75;
+  function record(h,ids,c,p,K,L,E,initial,inner=-1,power=0) {
+    if(!Number.isFinite(L+E))return;
+    const d=ids.length;
+    const cost=d+K*.95+(d===3?.7:0)+ids.reduce((s,j,i)=>s+
+                 (atoms[j].kind==='pow'&&p[i]!==atoms[j].p?.27:atoms[j].cost),0)
+                 +(h===1?0:h===-1?.5:1.05);
+    const score=N*Math.log(Math.max(L/n,1e-22))+penalty*cost;
+    const item={h,ids,c,p,cost,score,inner,power,err:Math.sqrt(E/n)/rms};
+    remember(best,item,150);
+    if(!initial)return;
+    const allPower=ids.every(j=>j<powers);
+    function seed(key,limit) {
+      const bucket=h+':'+d+':'+key;
+      if(!pool.has(bucket))pool.set(bucket,[]);
+      remember(pool.get(bucket),item,limit);
+    }
+    seed(allPower?'p':'mixed',d===2&&allPower?8:3);
+    // Preserve distinct operator families, including fits with an additive offset.
+    if(h===1&&d===2&&ids[0]<powers&&!allPower) {
+      const kind=atoms[ids[1]].kind;
+      if(['exp','sin','cos','shift1','shift2'].includes(kind))
+        seed((ids[0]===6?'offset':'scale')+kind,2);
+      if(['exp','shift1','shift2'].includes(kind)&&Math.abs(atoms[ids[0]].p)<=2)
+        seed('anchored'+ids[0]+kind,1);
+    }
+    if(h===1&&d===3&&ids[1]<powers&&ids[2]>=powers&&
+       ['exp','shift1','shift2'].includes(atoms[ids[2]].kind))
+      seed('pair'+atoms[ids[2]].kind+(ids.includes(6)?'offset':'scale'),2);
+    if(h===1&&d===3&&allPower&&p.every(Number.isInteger))
+      seed('sign'+p.map(v=>Math.sign(v)).join(','),2);
+    if(h<0&&d===2&&allPower&&ids.includes(6))seed('offset',2);
+    if(h===1&&d===1)seed(atoms[ids[0]].kind,1);
+  }
+  // For each transform, linearise its inverse and solve every allowed basis set.
+  // The derivative in the weights approximates residuals on the original scale.
+  for(const h of [1,-1,0,-.5,-1.5,-2,.5]){
+    const B=h===1?atoms.length:h===-1?25:16;
+    const target=Y.map(y=>h===0?Math.log(y):y**(1/h));
+    const V=target.map((z,i)=>(w[i]*Y[i]*(h===0?1:h/z))**2);
+    const G=new Float64Array(B*B), b=new Float64Array(B);
+    for(let j=0;j<B;j++){
+      const x=atoms[j].v;
+      for(let i=0;i<n;i++)b[j]+=V[i]*x[i]*target[i];
+      for(let k=0;k<=j;k++){
+        const t=atoms[k].v;
+        let dot=0;
+        for(let i=0;i<n;i++)dot+=V[i]*x[i]*t[i];
+        G[j*B+k]=G[k*B+j]=dot;
+      }
+    }
+    function test(ids){
+      const d=ids.length, M=new Array(d*d), u=new Array(d);
+      for(let j=0;j<d;j++){
+        u[j]=b[ids[j]];
+        for(let k=0;k<d;k++)M[d*j+k]=G[ids[j]*B+ids[k]];
+      }
+      const c=solve(M,u,d);
+      if (!c) return;
+      let L=0,E=0;
+      count++;
+      const a=atoms[ids[0]].v, t=d>1?atoms[ids[1]].v:null, q=d>2?atoms[ids[2]].v:null;
+      for(let i=0;i<n;i++){
+        const z=c[0]*a[i]+(t?c[1]*t[i]:0)+(q?c[2]*q[i]:0);
+        const f=transform(z,h);
+        if(!(f>0))return;
+        const e=(Y[i]-f)**2;
+        L+=e*w[i]*w[i]; E+=e;
+      }
+      record(h,ids,c,ids.map(j=>atoms[j].p),0,L,E,true);
+    }
+    for(let a=0;a<B;a++){
+      if(h===1 || h===0 || a>=powers)test([a]);
+      for(let b=a+1;b<B;b++){
+        test([a,b]);
+        if(h===1||a<powers)for(let c=b+1;c<B;c++)test([a,b,c]);
+      }
+    }
+  }
+  // Levenberg–Marquardt on the original acceleration measurements.
+  function tune(m,free,outer=false,inner=-1) {
+    const {ids}=m,d=ids.length,D=d+free.length+Number(outer||inner>=0);
+    const cols=ids.map(j=>atoms[j]), jp=ids.map((_,j)=>free.indexOf(j));
+    let params=m.c.concat(free.map(j=>m.p[j])), lambda=1e-4;
+    if(outer)params.push(m.h);
+    // Also fit c/(r^p + b) inside a larger sum. Inner and outer fits are separate.
+    if(inner>=0)params.push(cols[inner].kind==='shift1'?1:2);
+    const A=new Float64Array(D*D),b=new Float64Array(D),J=new Float64Array(D);
+    function evalFit(t,derive){
+      const h=outer?t[D-1]:m.h;
+      let E=0,L=0;
+      if(derive){A.fill(0);b.fill(0)}
+      for(let i=0;i<n;i++){
+        const x=X[i]; let z=0;
+        for(let j=0;j<d;j++){
+          const a=cols[j], k=jp[j];
+          if(j===inner){
+            const u=x**t[D-1], v=1/(u+t[d+k]);
+            J[j]=v; J[d+k]=-t[j]*v*v; J[D-1]=J[d+k]*u*logX[i];
+          } else if(k<0)J[j]=a.v[i];
+          else{
+            const p=t[d+k], v=a.f(x,p);
+            J[j]=v;
+            if(derive)J[d+k]=t[j]*(a.kind==='pow'?logX[i]*v:
+                            a.kind==='exp'?x*v:a.kind.startsWith('shift')?-v*v:
+                            a.kind==='sin'?x*Math.cos(p*x):-x*Math.sin(p*x));
+          }
+          z+=J[j]*t[j];
+        }
+        const f=transform(z,h);
+        if(!(f>0&&Number.isFinite(f)))return [Infinity,Infinity];
+        const e=Y[i]-f;
+        E+=e*e; L+=e*e*w[i]*w[i];
+        if(!derive)continue;
+        const g=h===1?1:h===0?f:h*f/z;
+        if(outer)J[D-1]=z*Math.log(z)/h;
+        const ww=w[i]*w[i];
+        for(let j=0;j<D;j++){
+          const v=ww*g*J[j];
+          b[j]+=v*e;
+          for(let k=0;k<=j;k++)A[j*D+k]+=v*g*J[k];
+        }
+      }
+      return [L,E];
+    }
+    let [L,E]=evalFit(params,true);
+    for(let step=0;step<34&&L>1e-25*n;step++){
+      const M=A.slice();
+      for(let j=0;j<D;j++)M[j*D+j]*=1+lambda;
+      const delta=solve(M,b,D);
+      if(!delta)break;
+      const q=params.map((p,j)=>p+delta[j]);
+      if(q.some((p,j)=>j>=d&&Math.abs(p)>10)||(outer&&q[D-1]>=-.02)||(inner>=0&&q[D-1]<.02)||
+         free.some((j,k)=>cols[j].kind.startsWith('shift')&&q[d+k]<=0)){
+        lambda*=8;continue
+      }
+      const [next,e]=evalFit(q,false);
+      if(next<L){
+        params=q; E=e;
+        if(next>=L*(1-1e-10)){L=next;break}
+        L=next; lambda=Math.max(1e-13,lambda*.22);
+        evalFit(params,true);
+      } else if((lambda*=9)>1e10)break;
+    }
+    const pp=m.p.map((p,j)=>jp[j]<0?p:params[d+jp[j]]);
+    record(outer?params[D-1]:m.h,ids,params.slice(0,d),pp,D-d,L,E,false,inner,params[D-1]);
+  }
+  const tuned=new Set();
+  for(const [family,bucket] of pool){
+    for(let i=0;i<bucket.length;i++){
+      const m=bucket[i], d=m.ids.length;
+      const pow=m.ids.every(j=>j<powers);
+      if(tuned.has(m))continue;
+      const inner=d-1;
+      if(d>=2&&atoms[m.ids[inner]].kind.startsWith('shift')&&
+        (d===3||Math.abs(m.p[0])<=2))tune(m,[inner],false,inner);
+      if(family.includes('anchored')){
+        tune(m,[1]);continue;
+      }
+      tuned.add(m);
+      if(m.h!==1&&i<2)tune(m,[]);
+      if(m.h!==1&&m.h!==-1&&(!pow||i>1))continue;
+      if(d===3&&i>0&&m.h!==1)continue;
+      const moves=[];
+      m.ids.forEach((j,k)=>{
+        const kind=atoms[j].kind;
+        if((kind==='pow'&&m.p[k]!==0)||['exp','sin','cos','shift1','shift2'].includes(kind))moves.push(k);
+      });
+      for(const j of moves)tune(m,[j]);
+      if(moves.length>=2 && i<3){
+        tune(m,moves);
+        if(atoms[m.ids[inner]].kind.startsWith('shift'))tune(m,moves,false,inner);
+      }
+      if(m.h<0&&d===2&&pow&&m.ids.includes(6)&&i<2){
+        tune(m,[],true);tune(m,moves,true);
+      }
+    }
+  }
+  function describe(m) {
+    const pow=(base,p)=>fmt(p)==='1'?base:base+({2:'²',3:'³',4:'^4'}[fmt(p)]||'^'+fmt(p));
+    const term=(j,p,c,i)=>{
+      let a=atoms[j], coef=fmt(Math.abs(c));
+      const mult=(x,unit)=>x==='1'?unit:x+'·'+unit;
+      const r=pow('r',Math.abs(p));
+      if(a.kind==='pow')return p===0?coef:p<0?coef+'/'+r:mult(coef,r);
+      if(a.kind.startsWith('shift'))return coef+'/('+(i===m.inner?pow('r',m.power):a.kind==='shift1'?'r':'r²')+' + '+fmt(p)+')';
+      const arg=(p<0?'−':'')+mult(fmt(Math.abs(p)),'r');
+      const fn={log:'ln(r)',exp:'exp('+arg+')',sin:'sin('+arg+')',cos:'cos('+arg+')',
+        ln1:'ln(1 + '+r+')',sqrt1:'sqrt(1 + '+r+')',inv1:'1/(1 + '+r+')',
+        productlog:r+'·ln(r)',productexp:r+'·exp(−r)',productsin:r+'·sin(r)'};
+      return mult(coef,fn[a.kind]);
+    };
+    const ids=m.ids, c=m.c, p=m.p;
+    const order=ids.map((_,i)=>i).sort((i,j)=>(ids[i]===6)-(ids[j]===6));
+    const base=m.h<0&&c[order[0]]>.001*Math.max(...c.map(Math.abs))?c[order[0]]:1;
+    const z=order.map((i,k)=>(c[i]<0?k?' − ':'−':k?' + ':'')+term(ids[i],p[i],c[i]/base,i)).join('');
+    if(m.h===1)return z;
+    if(m.h===0)return 'exp('+z+')';
+    const den='('+z+')';
+    return m.h===.5?'sqrt'+den:fmt(base**m.h)+'/'+(m.h===-.5?'sqrt'+den:pow(den,-m.h));
+  }
+  const models=[],seen=new Set(),shapes=[];
+  // Skip near-identical predictions when reporting alternatives, not during fitting.
+  const finalists=best.concat([...pool.values()].flat()).sort((a,b)=>a.score-b.score);
+  for(const m of finalists) {
+    const expr=describe(m);
+    if(seen.has(expr))continue;
+    const terms=m.ids.map((j,i)=>({f:i===m.inner?(r,p)=>1/(r**m.power+p):atoms[j].f,p:m.p[i],c:m.c[i]}));
+    const f=r=>{
+      let t=0;
+      for(const a of terms)t+=a.c*a.f(r,a.p);
+      return transform(t,m.h);
+    };
+    // Reject poles or negative predictions between training radii.
+    let good=true; const profile=[];
+    for(let i=0;i<=96;i++){
+      const y=f(X[0]+(X[n-1]-X[0])*i/96);
+      if(!(y>0&&Number.isFinite(y))){good=false;break}
+      if(i%6===0)profile.push(y/rms);
+    }
+    if(!good)continue;
+    seen.add(expr);
+    if(shapes.some(v=>profile.every((y,i)=>Math.abs(y-v[i])<Math.max(2e-5,.4*m.err))))continue;
+    shapes.push(profile);models.push({expr,f,err:m.err,cost:+m.cost.toFixed(2)});
+    if(models.length===16)break;
+  }
+  return {models,count,identifiable:radii>=6&&X[n-1]>1.005*X[0]};
+}
+
+
+// HAKUSHI / 複眼のための小曲 — gestures and 16 bars in a shifting mode
+function makeSound() {
+  let ac=null, timer=0, active=false, master, room, echo, grain, reed, lfo, origin=0, step=0, seed=39;
+  const hz=n=>440*2**((n-69)/12), rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  // Root, three upper voices, signature, broken bass intervals.
+  const bars=[
+    [35,[50,57,61],[78,73,74,71],[0,12,7,10]],
+    [35,[50,56,61],[76,78,74,68],[0,7,12,5]],
+    [40,[50,56,59],[71,74,76,78],[0,7,10,12]],
+    [33,[49,56,59],[73,69,76,80],[0,12,7,11]],
+    [31,[50,57,59],[78,74,71,69],[0,12,7,11]],
+    [30,[52,57,61],[76,73,78,71],[0,7,12,10]],
+    [40,[50,55,59],[79,78,71,76],[0,12,7,10]],
+    [33,[49,54,59],[73,71,76,78],[0,7,12,14]]
+  ];
+  function init() {
+    seed=39;
+    master=ac.createGain();
+    master.gain.value=.74;
+    const cap=ac.createDynamicsCompressor();
+    cap.threshold.value=-14; cap.knee.value=10; cap.ratio.value=4;
+    cap.attack.value=.005; cap.release.value=.19;
+    master.connect(cap).connect(ac.destination);
+    const send=level=>{const g=ac.createGain();g.gain.value=level;return g;};
+    room=send(.28);
+    const tail=ac.createConvolver(), sr=ac.sampleRate;
+    const impulse=ac.createBuffer(2,Math.round(sr*1.65),sr);
+    for(let k=0;k<2;k++) {
+      const a=impulse.getChannelData(k);
+      for(let i=Math.round(.017*sr);i<a.length;i++) a[i]=(2*rand()-1)*(1-i/a.length)**3;
+    }
+    tail.buffer=impulse; room.connect(tail).connect(master);
+    echo=send(.27);
+    const delay=ac.createDelay(), roll=ac.createBiquadFilter(), blend=send(.35);
+    delay.delayTime.value=.375; roll.frequency.value=2650; roll.Q.value=.38;
+    echo.connect(delay).connect(roll).connect(blend).connect(delay);
+    roll.connect(master); roll.connect(room);
+    grain=ac.createBuffer(1,Math.round(sr*.93),sr);
+    const g=grain.getChannelData(0);
+    for(let i=0;i<g.length;i++) g[i]=2*rand()-1;
+    reed=ac.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.43,.27,.09,.06,.034,.026]));
+    const wobble=ac.createOscillator(); wobble.frequency.value=.31;
+    lfo=send(6); wobble.connect(lfo); wobble.start();
+  }
+  function channel(t,len,a,atk,p,wet) {
+    const g=ac.createGain(), x=g.gain;
+    x.setValueAtTime(0,t); x.linearRampToValueAtTime(a,t+atk);
+    x.exponentialRampToValueAtTime(.00004,t+len);
+    x.linearRampToValueAtTime(0,t+len+.012);
+    let y=g;
+    if(p && ac.createStereoPanner) {
+      y=ac.createStereoPanner(); y.pan.value=Math.max(-1,Math.min(1,p));g.connect(y);
+    }
+    y.connect(master);
+    if(wet) y.connect(room);
+    if(wet>1) y.connect(echo);
+    return g;
+  }
+  function tone(t,f,d,a,p=0,bend=1,mode='sine',wet=1,atk=.012,fm=0) {
+    const osc=ac.createOscillator(), g=channel(t,d,a,atk,p,wet);
+    if(mode==='reed') osc.setPeriodicWave(reed); else osc.type=mode;
+    osc.frequency.setValueAtTime(f*bend,t);
+    if(bend!==1) osc.frequency.exponentialRampToValueAtTime(f,t+Math.min(.112,d*.46));
+    if(wet) {const source=lfo; source.connect(osc.detune); osc.onended=()=>{try{source.disconnect(osc.detune);}catch(_){}};}
+    if(fm) {
+      const mod=ac.createOscillator(), depth=ac.createGain();
+      mod.frequency.value=f*2.006;
+      depth.gain.setValueAtTime(f*fm,t); depth.gain.exponentialRampToValueAtTime(.001,t+Math.min(d,.43));
+      mod.connect(depth).connect(osc.frequency); mod.start(t); mod.stop(t+d+.02);
+    }
+    osc.connect(g); osc.start(t); osc.stop(t+d+.02);
+  }
+  function dust(t,f,to,d,a,p=0,q=1.3,wet=0) {
+    const src=ac.createBufferSource(), bp=ac.createBiquadFilter();
+    src.buffer=grain; bp.type='bandpass'; bp.Q.value=q;
+    bp.frequency.setValueAtTime(f,t); bp.frequency.exponentialRampToValueAtTime(to,t+d);
+    src.connect(bp).connect(channel(t,d,a,.003,p,wet));
+    src.start(t,rand()*.11); src.stop(t+d+.014);
+  }
+  function key(t,m,a,p=0,d=1.4,ratio=.67) {
+    tone(t,hz(m),d,a,p,1.013,'sine',2,.009,ratio);
+    tone(t+.012,hz(m)*2.004,d*.46,a*.23,-p,.981,'sine',1,.014);
+  }
+  function beat(i,t) {
+    const b=(i>>4)%16, k=i%16, [root,chord,melody,bottom]=bars[b%8];
+    const sparse=b>=8&&b<12, side=b%2?1:-1;
+    if(k===0) {
+      chord.forEach((m,j)=>{
+        tone(t+.036*j,hz(m),3.88,.048,.48-j*.48,1.009,'reed',1,.35);
+        tone(t+.015*j,hz(m)*.996,4.33,.033,j*.48-.48,.991,'sine',1,.49);
+      });
+      if(b%4===0) dust(t,3700,350, .81,.08,-.54,1.2,2);
+    }
+    const pos=(b%2?[0,3,9,13]:[0,6,9,14]).indexOf(k);
+    if(pos>=0&&(!sparse||pos%2===0)) {
+      const f=hz(root+bottom[pos]);
+      tone(t+.016,f,[1.19,.72,.94,.45][pos],[.232,.138,.163,.113][pos],0,pos===0?1.06:.93,'reed',0,.015);
+    }
+    if(k===0 || (k===10&&!sparse) || (k===7&&b%2) || (k===14&&b%4===3)) {
+      tone(t,56,.59,k===0?.345:.253,0,3.16,'sine',0,.004);
+      dust(t,875,230,.108,.102);
+    }
+    if((k===4&&!sparse)||k===12) {
+      dust(t,1700,380,.296,.184,.09,1.05,1);
+      dust(t+.016,4700,2100,.162,.053,-.24,.88);
+      tone(t,174,.228,.091,.06,1.43,'sine',1,.004);
+    }
+    if(k%4===2 || (k%2===1&&!sparse&&rand()<.25)) {
+      dust(t,5920,2800,k===6?.219:.101,k%2?.028:.054,.63*rand()-.33,.79);
+    }
+    const h=(b%2?[2,5,8,14]:[0,3,6,11]).indexOf(k);
+    if(h>=0 && !(sparse&&h%2)) {
+      const m=melody[h]+(sparse?-12:0);
+      key(t+.009,m,[.094,.058,.076,.055][h],side*(h%2?-.4:.23),h===0?1.81:1.12,b%2?.87:.48);
+      if(h===3&&b%4===3) key(t+.115,m+12,.03,-.42,.56);
+    }
+    if(k===15&&b%2) dust(t,620,3000,.283,.094,-.46,5.8,2);
+  }
+  function accent(name,t) {
+    switch(name) {
+      case 'scan':
+        dust(t,760,7100,.72,.144,-.2,3.9,2);
+        [66,73,78,83].forEach((m,i)=>key(t+.096*i,m,.093,-.62+i*.4,.68,.97));break;
+      case 'solve':
+        [59,66,76].forEach((m,i)=>key(t+.134*i,m,.129,.47-i*.42,1.69,.62));
+        tone(t,123.47,.98,.185,0,1.49,'reed',1); break;
+      case 'reveal':
+        [57,64,71,73,80].forEach((m,i)=>tone(t+i*.052,hz(m),2.6,.091,i*.34-.68,.937,'reed',2,.096));
+        dust(t+.22,5200,790,.8,.151,.24,1.16,1);break;
+      case 'launch':
+        dust(t,480,6400,.8,.249,0,.88,1);
+        tone(t,46,.91,.32,0,3.8,'reed',0,.012);
+        [54,61,66].forEach((m,i)=>tone(t+i*.094,hz(m),1.18,.087,i*.54-.54,.53,'sine',2,.072,.39));break;
+      case 'hit':
+        [59,66,71,76,78,83].forEach((m,i)=>key(t+i*.067,m,.114,i*.25-.62,1.88,.71));
+        tone(t,hz(35),1.69,.249,0,1.54,'reed',1);break;
+      case 'miss':
+        tone(t,246.94,.79,.128,-.2,1.5,'triangle',2,.023);
+        tone(t+.19,185,.92,.107,.2,1.35,'sine',1,.029);break;
+      case 'switch':
+        dust(t,2610,1040,.156,.153,.18,1.9,1);
+        tone(t+.018,740,.247,.084,-.22,.69,'sine',1,.007,.8);break;
+    }
+  }
+  const moment=i=>i*.125+(i%2?.013:0);
+  function schedule() {
+    if(!active || !ac) return;
+    try {
+      const now=ac.currentTime;
+      if(origin+moment(step)<now-.2) step=Math.max(0,Math.ceil((now-origin)*8));
+      while(origin+moment(step)<now+.17) {
+        beat(step,Math.max(now+.004,origin+moment(step)));
+        step++;
+      }
+    } catch(_) {stop();}
+  }
+  function stop() {
+    active=false;
+    clearInterval(timer); timer=0;
+    const old=ac, out=master; ac=null; master=room=echo=grain=reed=lfo=null;
+    if(!old)return;
+    try {
+      if(out) {
+        const t=old.currentTime;out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+.024);
+      }
+    }catch(_){}
+    setTimeout(()=>{try{if(out)out.disconnect();}catch(_){}
+      try{old.close().catch(()=>{});}catch(_){}},36);
+  }
+  function start() {
+    if(active)return true;
+    try {
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if(!Context)return false;
+      const c=ac=new Context();
+      if(c.state!=='running'&&c.resume) {
+        const task=c.resume();
+        if(task&&task.catch)task.catch(()=>{if(ac===c)stop();});
+      }
+      init(); active=true; step=0; origin=ac.currentTime+.047;
+      schedule(); if(active)timer=setInterval(schedule,39);
+      return active;
+    }catch(_){stop();return false;}
+  }
+  function cue(name) {
+    if(!active||!ac)return;
+    try {accent(name,ac.currentTime+.008);}catch(_){}
+  }
+  return {start,stop,cue};
+}
+
+// The simulator is separate from both the estimator and the data importer.
+const baseLaw='0.94/r^1.73 + 0.18*r';
+function parseLaw(input) {
+  const src=input.replaceAll('−','-').replace(/[×·]/g,'*').replaceAll('²','^2').replaceAll('³','^3').replace(/[\s]/g,'');
+  if(!src.length||src.length>140)throw Error('式を1〜140文字で入力してください。');
+  const ts=src.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+\-]?\d+)?|[a-z]+|./g);
+  let j=0;
+  function atom(){
+    const a=ts[j++];
+    if(a==='r')return r=>r;
+    if(a==='pi')return ()=>Math.PI;
+    if(Number.isFinite(Number(a)))return ()=>Number(a);
+    if(a==='('){const f=sum();if(ts[j++]!==')')throw Error('閉じ括弧が必要です。');return f}
+    if(['sin','cos','exp','sqrt','log','ln','abs'].includes(a)){
+      if(ts[j]!=='(')throw Error('関数は sin(r) の形で書きます。');
+      const f=atom(), fn=Math[a==='ln'?'log':a];return r=>fn(f(r));
+    }
+    throw Error('数値、r、演算子、対応する関数だけを使ってください。');
+  }
+  function unary(){
+    if(ts[j]==='-'){j++;const x=unary();return r=>-x(r)}
+    if(ts[j]==='+'){j++;return unary()}
+    const x=atom();if(ts[j]!=='^')return x;
+    j++;const y=unary();return r=>x(r)**y(r);
+  }
+  function prod(){
+    let f=unary();while(ts[j]==='*'||ts[j]==='/'){
+      const op=ts[j++],g=unary(),x=f;
+      f=op==='*'?r=>x(r)*g(r):r=>x(r)/g(r)
+    }return f;
+  }
+  function sum(){
+    let f=prod();while(ts[j]==='+'||ts[j]==='-'){
+      const op=ts[j++],g=prod(),x=f;
+      f=op==='+'?r=>x(r)+g(r):r=>x(r)-g(r)
+    }return f;
+  }
+  const fn=sum();
+  if(j!==ts.length)throw Error('式を読み取れません。掛け算は * と書きます。');
+  for(let i=0;i<=240;i++){
+    const v=fn(.28+i*2.52/240);
+    if(!(v>0&&v<=5000))throw Error('0.28 ≦ r ≦ 2.8 で、正かつ 5000 以下の加速度を指定してください。');
+  }
+  if(fn(1)<.12||fn(1)>6)throw Error('r = 1 で 0.12〜6 になるように、全体の倍率を調整してください。');
+  return r=>{const v=fn(r);return v>0&&v<=1e5?v:NaN};
+}
+function randomLaw(){
+  const rnd=(a,b)=>Number((a+(b-a)*Math.random()).toFixed(2));
+  const pick=ar=>ar[Math.floor(ar.length*Math.random())];
+  const a=rnd(.74,1.5),p=rnd(.68,2.13),b=rnd(.09,.33),s=pick(['','+ '+rnd(.04,.15)+'*r','+ '+rnd(.08,.23),'']);
+  const part=pick([a+'/r^'+p,a+'/(r^'+p+' + '+b+')',a+'/r^2',a+'*exp(-'+rnd(.4,1.1)+'*r)',a+'/r']);
+  return (part+' + '+b+'*'+pick(['r','r^2','r^'+rnd(.38,1.85),'sqrt(r)','exp(-r)','r^0.5'])+' '+s).trim();
+}
+function prng(seed){
+  let v=seed|0;
+  return ()=>{v=(Math.imul(1664525,v)+1013904223)>>>0;return (v+.5)/4294967296}
+}
+function world(expr,noise=0,seed=4129){
+  const force=parseLaw(expr), s=Math.sqrt(force(1)), dt=.018/s;
+  const random=prng(seed), jitter=()=>noise*Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random());
+  const initial=[], data=[];
+  // Three distinct, noncircular training launches. Fourth initial condition held back.
+  for(const [r,rad,tan,th] of [[1.19,.02,.735,.24],[1.68,-.12,.82,2.15],[.81,.19,1.18,4.01],[1.41,.12,.86,5.27]]){
+    const c=Math.cos(th),sn=Math.sin(th);
+    const vx=(rad*c-tan*sn)*s,vy=(rad*sn+tan*c)*s;
+    const init={x:r*c,y:r*sn,vx,vy};
+    const tr=orbit2D(force,init,dt,321);
+    const stop=tr.findIndex(p=>Math.hypot(p.x,p.y)<.28||Math.hypot(p.x,p.y)>3.9);
+    if(stop>=0)tr.length=stop;
+    if(tr.length<100)throw Error('軌道がすぐ観測域を離れました。式の変化を緩めてください。');
+    data.push(tr.map(({x,y,t})=>({x:x+jitter(),y:y+jitter(),t})));initial.push(init);
+  }
+  return {expr,force,seed,noise,tracks:data.slice(0,-1),test:data.at(-1),initial:initial.at(-1),source:'sim'};
+}
+function loadCSV(csv,noise=0){
+  const lines=csv.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!=='#');
+  if(lines.length<2||lines.length>10001)throw Error('CSVは最大10,000行です。観測点を確認してください。');
+  const header=lines[0].toLowerCase().replace(/\s/g,'');
+  if(!['track,t,x,y','t,x,y'].includes(header))throw Error('1行目は track,t,x,y または t,x,y とします。');
+  const groups=new Map();
+  for(let i=1;i<lines.length;i++){
+    const fields=lines[i].split(',').map(f=>f.trim());
+    if(fields.length!==(header==='t,x,y'?3:4)||fields.some(x=>!x))throw Error((i+1)+' 行目の列数か値を確認してください。');
+    const id=fields.length===4?fields.shift():'0', [t,x,y]=fields.map(Number);
+    if(![t,x,y].every(Number.isFinite)||Math.hypot(x,y)<.18||Math.hypot(x,y)>10)throw Error((i+1)+' 行目の数値か半径が範囲外です。');
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push({t,x,y});
+  }
+  const tracks=Array.from(groups.values());
+  if(tracks.length===1){const t=tracks[0];tracks.push(t.splice(Math.floor(t.length*.7)))}
+  if(tracks.length>10||tracks.some(t=>t.length<70))throw Error('各軌道に70点以上、最大10軌道が必要です。1軌道のみなら234点以上にしてください。');
+  for(const list of tracks){
+    const dt=(list.at(-1).t-list[0].t)/(list.length-1);
+    if(!(dt>0&&dt<=.5&&dt>=1e-5)||list.some((p,i)=>Math.abs(p.t-list[0].t-dt*i)>dt*.000099))
+      throw Error('時刻は軌道ごとに等間隔、昇順で、刻みは 0.00001〜0.5 としてください。');
+  }
+  return {tracks:tracks.slice(0,-1),test:tracks.at(-1),noise,source:'csv',split:groups.size===1};
+}
+function csvFrom(d){
+  return ['track,t,x,y',...[...d.tracks,d.test].flatMap((tr,i)=>tr.map(p=>[i+1,p.t,p.x,p.y].join(',')))].join('\r\n');
+}
+function observations(d){
+  const measurements=d.tracks.map(tr=>derive(tr,d.noise)),all=measurements.flatMap(m=>m.rows);
+  const cross=Math.max(...measurements.map(m=>m.cross));
+  if(!all.length||all.some(p=>!Number.isFinite(p.r)||!Number.isFinite(p.a)))throw Error('加速度を推定できません。時刻と座標を確認してください。');
+  const sorted=all.slice().sort((a,b)=>a.r-b.r), rMin=sorted[0].r,rMax=sorted.at(-1).r;
+  const good=sorted.filter(p=>p.a>0), n=Math.min(225,good.length);
+  let reason='';
+  if(rMax-rMin<.012*rMax)reason='距離がほぼ一定です。半径の違う軌道を追加してください。';
+  else if(cross>.04)reason='接線方向の加速度が大きく、中心力の仮定を満たすか確認できません。';
+  else if(n<35||good.length<.96*all.length)reason='中心向きの加速度が安定して観測できません。';
+  return {rows:Array.from({length:n},(_,i)=>{const {r,a}=good[Math.floor((i+.5)*good.length/n)];return {r,a}}),cross,rMin,rMax,n,total:all.length,reason};
+}
+function relativeRMSE(vals,truth){
+  let ss=0,sy=0;
+  if(!truth.length||vals.length!==truth.length)return Infinity;
+  for(let i=0;i<truth.length;i++){ss+=(vals[i]-truth[i])**2;sy+=truth[i]**2}
+  return sy>0&&isFinite(ss)?Math.sqrt(ss/sy):Infinity;
+}
+function verifyEquation(best,data){
+  const f=best.f, known=data.test;
+  const {rows,cross}=derive(known,data.noise);
+  const accelError=relativeRMSE(rows.map(p=>f(p.r)),rows.map(p=>p.a));
+  const dt=known[1].t-known[0].t;
+  let trajectory=[],positionError=null;
+  // Imported data has no exact launch velocity. Validate inferred accelerations only.
+  if(data.initial){
+    trajectory=orbit2D(f,data.initial,dt,known.length);
+    positionError=relativeRMSE(trajectory.flatMap(p=>[p.x,p.y]),known.flatMap(p=>[p.x,p.y]));
+  }
+  const ok=best.err<.02&&accelError<.02&&cross<.04&&(positionError===null||positionError<.01);
+  return {ok,accelError,cross,positionError,trajectory};
+}
+
+// Optical plate. Track coordinates are projected with one common linear scale.
+// The rays, iris, eye movement and ink defects are ornamental.
+const INK='#10100f',PAPER='#e3ff28',WHITE='#fffce7',RED='#ff502e',LILAC='#b59bff',TAU=2*Math.PI;
+function pen(c,x,y,u,v,col,w=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke();
+}
+function disk(c,x,y,r,col,stroke,w=1){
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  if(col){c.fillStyle=col;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function ast(c,x,y,r,col,turn=0,n=4,k=.22){
+  c.beginPath();
+  for(let i=0;i<2*n;i++){const a=turn+i*Math.PI/n,v=r*(i%2?k:1);c.lineTo(x+v*Math.cos(a),y+v*Math.sin(a))}
+  c.closePath();c.fillStyle=col;c.fill()
+}
+function letter(c,st,x,y,sz,col,align='left',weight=700,font='monospace'){
+  c.fillStyle=col;c.font=weight+' '+sz+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillText(st,x,y);
+}
+function clip01(x){return Math.max(0,Math.min(1,x))}
+function initPlate(make,quality=1.45){
+  function layer(w,h,fn){
+    const m=make(Math.round(w*quality),Math.round(h*quality)),ctx=m.getContext('2d');
+    ctx.scale(quality,quality);fn(ctx);return m;
+  }
+  const field=layer(820,740,c=>{
+    c.fillStyle=PAPER;c.fillRect(0,0,820,740);c.translate(410,370);
+    const rand=prng(573);
+    c.globalAlpha=.33;
+    for(let i=-15;i<16;i++){
+      pen(c,-420,i*37,420,i*37,INK,.62);
+      pen(c,i*37,-380,i*37,380,INK,.62)
+    }
+    c.globalAlpha=1;
+    for(let rr of [93,186,279,372,465])disk(c,0,0,rr,null,INK,rr===372?1.4:.72);
+    for(let i=0;i<240;i++){
+      c.rotate(TAU/240);
+      pen(c,342-(i%10?0:9),0,345+(i%5?0:4),0,INK,i%5?1:2)
+    }
+    for(let j=-41;j<43;j++) for(let i=-47;i<48;i++){
+      const x=i*9.7,y=j*9.7;
+      const a=Math.sin(.011*x+.004*y)+Math.cos(.017*y-.012*x);
+      if(x*x+y*y<90000||a<.55)continue;
+      disk(c,x,y,1.65*(a-.49),INK)
+    }
+    for(let j=0;j<12000;j++){
+      const x=rand()*820-410,y=rand()*740-370;
+      if(rand()>.82)pen(c,x,y,x+rand()*3,y+rand(),INK,.45);
+      else {c.fillStyle=INK;c.fillRect(x,y,rand()*1.4,rand()*1.2)}
+    }
+    for(const [x,y] of [[-320,224],[287,-241],[-324,-190],[310,185],[204,301],[-180,-284]]){
+      ast(c,x,y,13+rand()*14,INK,0,4,.23);
+      ast(c,x+22,y+14,6,INK);
+    }
+  });
+  // Nonlinear polar engraving. Black ink pinches into curved, branching solar spines.
+  const flower=layer(940,940,c=>{
+    c.translate(470,470);const rand=prng(82);
+    const cs=Math.cos,sn=Math.sin;
+    function turn(a,r){return a+.18*sn(3*a+2*r/115)+.11*sn(5*a-1+r/156)+.08*sn(2*a-r/81)+.003*r;}
+    for(let j=0;j<53;j++){
+      const a=j*TAU/53, length=165+rand()*190;
+      let x=0,y=0;
+      for(let i=0;i<190;i++){
+        const p=i/190,r=66+p*length,b=turn(a,r)+.055*sn(8*p+j*10);
+        let X=cs(b)*r,Y=sn(b)*r;
+        if(i)pen(c,x,y,X,Y,INK,(1-p)*(j%4?1.7:4.5)+.25);
+        x=X;y=Y
+      }
+      if(j%3===0){
+        disk(c,x,y,1.4+rand()*4,INK);
+        disk(c,x,y,9,null,INK,.9)
+      }
+    }
+    for(let i=0;i<332;i++){
+      const a=i*TAU/332, b=a+.018*(.48+rand()),length=142+34*sn(7*a+1)+32*sn(a*4)+65*rand()+(i%11===0?86:0);
+      c.beginPath();
+      for(let s=0;s<=74;s++){
+        const p=s/74,r=68+(length-68)*p,t=turn(a,r);
+        c.lineTo(r*cs(t),r*sn(t));
+      }
+      for(let s=74;s>=0;s--){
+        const p=s/74,r=68+(length-68)*p,t=turn(a+(b-a)*(1-p)**.61,r);
+        c.lineTo(r*cs(t),r*sn(t));
+      }
+      c.closePath();c.fillStyle=INK;c.fill();
+    }
+    for(let i=0;i<21;i++){
+      const a=i*TAU/21+.03*rand(),length=164+rand()*121;
+      c.save();c.rotate(a);
+      c.beginPath();c.moveTo(74,-29);
+      c.bezierCurveTo(155,-95,length-21,53,length,6);
+      c.bezierCurveTo(length-18,81,160,-51,77,40);
+      c.closePath();c.fillStyle=INK;c.fill();
+      for(let k=0;k<10;k++){
+        c.beginPath();c.moveTo(79,-23+k*3);
+        c.bezierCurveTo(155,-85+k*4,length-24,60+k*1.3,length-6-k,16+k*1.6);
+        c.strokeStyle=PAPER;c.lineWidth=.72;c.stroke()
+      }
+      c.restore();
+    }
+    for(let i=0;i<240;i++){
+      const a=i*TAU/240,r=142+91*rand(),b=turn(a,r);
+      disk(c,cs(b)*r,sn(b)*r,.6+rand()*1.8,PAPER);
+    }
+    disk(c,0,0,139,INK);
+    for(let j=0;j<13;j++){
+      const r=112+j*2.55;
+      c.beginPath();
+      for(let i=0;i<=500;i++){
+        const a=i*TAU/500,l=r+(1+j*.4)*sn(8*a+j*.25)+6*sn(3*a+j*.2);
+        c.lineTo(l*cs(a),l*sn(a)*.88)
+      }
+      c.strokeStyle=PAPER;c.lineWidth=1;c.stroke()
+    }
+  });
+  const iris=layer(150,150,c=>{
+    const rand=prng(214);
+    c.translate(75,75);disk(c,0,0,74,INK);disk(c,0,0,69,RED);
+    for(let i=0;i<880;i++){
+      const a=i*TAU/880,r=59+rand()*13;
+      c.save();c.rotate(a);
+      c.beginPath();c.moveTo(24+rand()*13,0);c.quadraticCurveTo(45,rand()*7-3,r,0);
+      c.lineWidth=rand()*1.8;c.strokeStyle=i%6?INK:WHITE;c.stroke();
+      if(i%5===0)disk(c,45+rand()*13,0,rand()*1.3,RED);
+      c.restore()
+    }
+    disk(c,0,0,44,null,RED,2);
+    disk(c,0,0,35,INK);
+    disk(c,0,0,29,null,RED,1);
+    disk(c,-26,-28,12,WHITE);disk(c,-10,-37,4,WHITE);ast(c,17,13,13,WHITE);
+  });
+  const whites=layer(300,182,c=>{
+    c.fillStyle=WHITE;c.fillRect(0,0,300,182);
+    const rand=prng(388);
+    for(let j=0;j<85;j++){
+      c.beginPath();let x=j%2?0:300,y=rand()*151+8;c.moveTo(x,y);
+      const n=rand()*25+11;
+      for(let i=0;i<n;i++){x+=(j%2?1:-1)*2.35;y+=rand()*6-3;c.lineTo(x,y)}
+      c.strokeStyle=RED;c.lineWidth=rand()*1.4;c.stroke()
+    }
+    for(let j=0;j<44;j++)for(let i=0;i<74;i++){
+      const x=i*4.1-150,y=j*4.3-91;
+      const d=clip01(((x/149)**2+((y-15)/89)**2)-.42);
+      if(d>.01)disk(c,x+150,y+91,.35+1.9*d,INK)
+    }
+  });
+  return {field,flower,iris,whites};
+}
+function paintEye(c,art,t,gaze,mode,zoom){
+  c.save();
+  c.scale(zoom,zoom);
+  c.save();c.rotate(t*.071+Math.sin(t*.67)*.11+(mode==='scan'||mode==='solve'?t*.21:0));
+  const k=1+Math.sin(t*1.1)*.027;
+  c.scale(k,k);
+  c.drawImage(art.flower,-470,-470,940,940);
+  c.restore();
+  const close=Math.exp(-Math.pow(((t+1.3)%6.7-5.02)*8.4,2)),open=1-.97*close;
+  c.rotate(-.135+Math.sin(t*.6)*.023);
+  c.scale(1,open);
+  c.beginPath();c.moveTo(-142,1);
+  c.bezierCurveTo(-65,-107,59,-108,142,0);
+  c.bezierCurveTo(62,102,-63,102,-142,1);c.closePath();
+  c.save();c.clip();
+  c.drawImage(art.whites,-150,-91,300,182);
+  const x=32*(gaze?gaze.x:Math.sin(t*.97)*.55),y=10*(gaze?gaze.y:Math.cos(t*1.11));
+  c.drawImage(art.iris,x-72,y-72,144,144);
+  c.restore();c.lineWidth=7;c.strokeStyle=INK;c.stroke();
+  for(let j=0;j<8;j++){
+    c.beginPath();c.moveTo(-147-j*2,1);
+    c.bezierCurveTo(-70,-118-j*3,69,-119-j*3,144+j*2,1);
+    c.strokeStyle=j%3?INK:PAPER;c.lineWidth=1.5;c.stroke()
+  }
+  c.restore()
+}
+function trajectory(c,list,unit,col,portion=1,width=5,ink=true,dash=null){
+  if(!list||!list.length)return;
+  const n=clip01(portion)*(list.length-1);
+  c.save();c.beginPath();let x,y;
+  for(let i=0;i<=n;i++){const q=list[i];x=q.x*unit;y=-q.y*unit;c.lineTo(x,y)}
+  if(n%1){const q=list[Math.ceil(n)];x+=(q.x*unit-x)*(n%1);y+=(-q.y*unit-y)*(n%1);c.lineTo(x,y)}
+  c.lineJoin='round';c.lineCap='round';
+  if(dash)c.setLineDash(dash);
+  if(ink){c.strokeStyle=INK;c.lineWidth=width+4.2;c.stroke()}
+  c.strokeStyle=col;c.lineWidth=width;c.stroke();c.restore();return [x,y]
+}
+function beam(c,x,y,col,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  disk(c,0,0,11,col,INK,3.6);disk(c,0,0,4,INK);disk(c,0,0,22,null,INK,1.4);
+  for(let j=0;j<4;j++){pen(c,13,0,29,0,INK,2.7);c.rotate(TAU/4)}
+  c.restore()
+}
+function plate(c,art,scene,t){
+  const {data,mode,progress:p=0,trial,plan,validation,gaze,seed=0}=scene;
+  const fly=mode==='fly'||mode==='hit'||mode==='miss';
+  c.save();c.scale(c.canvas.width/820,c.canvas.height/740);
+  c.drawImage(art.field,0,0,820,740);
+  c.translate(410,370);
+  const all=data.tracks,verify=mode==='result'||mode==='check';
+  const visible=verify?[...all,data.test]:all;
+  const extent=visible.reduce((v,tr)=>tr.reduce((m,q)=>Math.max(m,Math.abs(q.x)*.87,Math.abs(q.y)),v),1.31);
+  const u=fly?193:Math.min(218,318/extent);
+  const zoom=fly?.54:mode==='ready'?1.06:verify?.76:.88;
+  paintEye(c,art,t+seed,gaze,mode,zoom);
+  if(fly){
+    const {x,y,tx,ty}=plan;
+    const f=mode==='fly'?p:1;
+    const gx=tx*u,gy=-ty*u;
+    trajectory(c,scene.aimPath,u,INK,1,2.5,false,[6,7]);
+    disk(c,x*u,-y*u,9,INK);
+    const [a,b]=trajectory(c,trial.points,u,RED,f,6);
+    beam(c,a,b,WHITE,1.18);
+    for(let j=0;j<2;j++){
+      const r=23+((j*.5+t*.79)%1)*31;
+      disk(c,gx,gy,r,null,INK,1.5);
+    }
+    ast(c,gx,gy,31,INK,0,4,.38);ast(c,gx,gy,19,WHITE);disk(c,gx,gy,6,RED,INK,2);
+    c.fillStyle=INK;c.fillRect(gx-36,gy-98,72,27);c.fillRect(x*u-23,-y*u-55,46,27);
+    letter(c,'GATE',gx,gy-84,19,PAPER,'center');
+    letter(c,'IN',x*u,-y*u-41,19,PAPER,'center');
+    if(mode!=='fly'){
+      // Magnification of the final pass. Use actual units for the gate circle.
+      const cx=0,cy=-208,r=107,k=r/.039;
+      pen(c,gx,gy,cx,cy,INK,1.5);
+      c.save();c.translate(cx,cy);
+      disk(c,0,0,r,INK);c.clip();
+      disk(c,0,0,plan.radius*k,PAPER);
+      disk(c,0,0,plan.radius*k+6,null,PAPER,1);
+      pen(c,0,-r,0,r,WHITE,1);pen(c,-r,0,r,0,WHITE,1);
+      const close=trial.points.filter(q=>Math.hypot(q.x-tx,q.y-ty)<.13).map(q=>({x:q.x-tx,y:q.y-ty}));
+      trajectory(c,close,k,RED,1,5,false);
+      c.restore();disk(c,cx,cy,r+6,null,INK,3);
+      c.fillStyle=INK;c.fillRect(cx-47,cy-r+13,94,28);letter(c,'× '+(k/u).toFixed(1),cx,cy-r+27,18,WHITE,'center')
+    }
+  }else{
+    const colors=[RED,WHITE,LILAC,WHITE,RED];
+    const portion=mode==='scan'?p:1;
+    all.forEach((tr,i)=>{
+      c.save();c.globalAlpha=verify?.24:1;
+      const col=colors[i%5],n=tr.length;
+      trajectory(c,tr,u,col,portion,4.3);
+      for(let k=0;k<n*portion;k+=12)disk(c,tr[k].x*u,-tr[k].y*u,3.8,INK);
+      if(!verify){
+        const f=mode==='scan'?p:((t*.087+i*.28+.32)%1);
+        const j=Math.floor(f*(n-1));
+        const a=tr[j],b=tr[Math.min(j+1,n-1)];
+        const m=f*(n-1)-j;
+        beam(c,(a.x+(b.x-a.x)*m)*u,-(a.y+(b.y-a.y)*m)*u,col,.86)
+      }
+      c.restore()
+    });
+    if(verify){
+      const tr=data.test,pr=validation?.trajectory;
+      const pp=mode==='result'?1:p;
+      trajectory(c,tr,u,WHITE,1,10);
+      for(let j=0;j<tr.length;j+=8)disk(c,tr[j].x*u,-tr[j].y*u,2.4,INK);
+      if(pr?.length)trajectory(c,pr,u,RED,pp,4,false,[14,7]);
+      const q=tr[Math.floor((tr.length-1)*(mode==='result'?t*.15%1:pp))];beam(c,q.x*u,-q.y*u,RED)
+    }
+    if(mode==='scan'){
+      const y=-337+674*p;
+      c.fillStyle='rgba(255,70,29,.25)';c.fillRect(-410,y-55,820,55);
+      pen(c,-410,y,410,y,RED,5)
+    }
+    if(mode==='solve'){
+      const list=scene.formulae||['r','+','sin','1/r','ln','×','√','exp','rᵖ'];
+      for(let i=0;i<6;i++){
+        const theta=i*TAU/6+t*.63, r=247+Math.cos(t*2+i*3)*55;
+        c.save();c.translate(r*Math.cos(theta),r*Math.sin(theta));c.rotate(.33*Math.sin(i+t));
+        let word=list[(i+Math.floor(t*3))%list.length];word=word.length>32?word.slice(0,31)+'…':word;
+        const w=Math.min(365,word.length*13+30);
+        c.fillStyle=i%2?INK:RED;c.fillRect(-w/2,-20,w,40);
+        letter(c,word,0,0,word.length>20?15:21,i%2?PAPER:INK,'center');c.restore()
+      }
+    }
+  }
+  c.restore()
+}
+
+// Choose a new experiment solely on disagreement among the fitted functions.
+// No simulator, hidden expression or validation samples are in the fitting scope.
+function stressTest(models){
+  const top=models.slice(0,4);if(top.length<2)return null;
+  const v0=Math.sqrt(top[0].f(1));
+  if(!(v0>.15&&v0<5))return null;
+  let trial=null;
+  for(let j=0;j<13;j++){
+    const u=.60+.05*j,initial={x:1,y:0,vx:0,vy:v0*u},dt=.02/v0,n=151;
+    const runs=top.map(m=>orbit2D(m.f,initial,dt,n));
+    if(runs.some(tr=>tr.length!==n||tr.some(p=>{const r=p.x*p.x+p.y*p.y;return r<.36**2||r>3**2})))continue;
+    let spread=0;
+    for(const tr of runs)for(let k=0;k<n;k++)spread+=(tr[k].x-runs[0][k].x)**2+(tr[k].y-runs[0][k].y)**2;
+    spread=Math.sqrt(spread/((runs.length-1)*n));
+    if(!trial||spread>trial.spread)trial={initial,dt,n,u,spread,pred:runs[0],used:top.length};
+  }
+  return trial;
+}
+function isolated(){
+  let chosen=null;
+  return function handle(msg){
+    if(msg.op==='fit'){
+      const {models,count,identifiable}=discover(msg.rows);
+      chosen=identifiable?models[0]:null;
+      if(!chosen)throw Error('データから安定した式を絞り込めません。');
+      const a=msg.rows[0].r,b=msg.rows.at(-1).r;
+      const curve=Array.from({length:181},(_,i)=>{let r=a+(b-a)*i/180;return {r,a:chosen.f(r)}});
+      const candidate=msg.isSim?aim(chosen.f):null;
+      return {count,curve,models:models.slice(0,8).map(({expr,err,cost})=>({expr,err,cost})),plan:candidate,
+        aimPath:candidate?shoot(chosen.f,candidate).points:null,
+        probe:msg.isSim?stressTest(models):null};
+    }
+    if(!chosen)throw Error('先に式を探索してください。');
+    return verifyEquation(chosen,msg);
+  }
+}
+function verifyProbe(probe,d){
+  if(!probe||!d.force)return null;
+  const actual=orbit2D(d.force,probe.initial,probe.dt,probe.n),rand=prng(d.seed+194);
+  const noise=()=>d.noise*Math.sqrt(-2*Math.log(rand()))*Math.cos(TAU*rand());
+  const error=relativeRMSE(probe.pred.flatMap(p=>[p.x,p.y]),actual.flatMap(p=>[p.x+noise(),p.y+noise()]));
+  return {error,ok:error<.02};
+}
+// In Worker mode only this function list is copied. No expression is evaluated as code.
+function engine(){
+  let worker=null,fallback=null,job=null,rowsMsg=null;
+  const slow=msg=>new Promise((resolve,reject)=>setTimeout(()=>{
+    try{
+      if(!fallback){fallback=isolated();if(msg.op!=='fit'&&rowsMsg)fallback(rowsMsg)}
+      resolve(fallback(msg))
+    }catch(e){reject(e)}
+  },12));
+  const failed=()=>{
+    if(worker)worker.terminate();
+    worker=null;
+    const item=job;job=null;
+    if(item){clearTimeout(item.timer);slow(item.msg).then(item.resolve,item.reject)}
+  };
+  try{
+    const source=[discover,stressTest,aim,shoot,orbit2D,derive,relativeRMSE,verifyEquation,isolated].map(f=>f.toString()).join('\n')+
+      '\nconst receive=isolated();onmessage=e=>{try{postMessage({value:receive(e.data)})}catch(err){postMessage({error:err.message})}};';
+    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+    worker.onerror=e=>{e.preventDefault();failed()};
+    worker.onmessage=e=>{
+      if(!job)return;
+      const item=job;job=null;clearTimeout(item.timer);
+      if(e.data.error)item.reject(Error(e.data.error));else item.resolve(e.data.value);
+    }
+  }catch(_){worker=null}
+  return {
+    async run(msg){
+      if(msg.op==='fit')rowsMsg=msg;
+      if(!worker)return slow(msg);
+      return new Promise((resolve,reject)=>{
+        job={resolve,reject,msg,timer:setTimeout(failed,18000)};
+        try{worker.postMessage(msg)}catch(_){failed()}
+      })
+    },
+    close(){
+      if(worker)worker.terminate();worker=null;
+      if(job){clearTimeout(job.timer);job.reject(Error('中止'));job=null}
+    }
+  };
+}
+function pct(x){
+  if(x===null||x===undefined)return '—';
+  if(!Number.isFinite(x))return '範囲外';
+  return x<1e-7?'< 0.00001%':x<=.00001?(100*x).toFixed(5)+'%':x>50?'> 5000%':(100*x).toFixed(3)+'%';
+}
+
+const $=id=>document.getElementById(id);
+const set=(id,text)=>{$(id).textContent=text};
+const show=(id,on)=>{$(id).hidden=!on};
+const clock=()=>performance.now()/1000;
+const waitFor=ms=>new Promise(ok=>setTimeout(ok,ms));
+const cv=$('plate'),cx=cv.getContext('2d');
+const sounds=makeSound();
+let off=false,paused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let current=world(baseLaw),serial=1,epoch=1,running=null,view='ready',start=0,duration=0,angle=0,frameID=0,prevTime=0,visualT=0;
+let art,fit,validation,sample,trial,probe,gaze=null,ok=false;
+function loadArt(){
+  art=initPlate((w,h)=>{const el=document.createElement('canvas');el.width=w;el.height=h;return el},1.3);
+}
+function tick(t){
+  frameID=0;
+  if(document.hidden)return;
+  if(!paused&&prevTime&&t-prevTime<32){frameID=requestAnimationFrame(tick);return}
+  if(!paused)visualT+=Math.min((t-prevTime)/1000,.08);
+  prevTime=t;
+  const progress=paused||!duration?1:clip01((clock()-start)/duration);
+  const scene={mode:view,data:current,trial,progress,validation,plan:fit?.plan,aimPath:fit?.aimPath,
+    formulae:fit?.models.map(m=>m.expr),seed:serial*.86,gaze};
+  plate(cx,art,scene,visualT);
+  if(!paused)frameID=requestAnimationFrame(tick);
+}
+function paint(){if(!frameID)frameID=requestAnimationFrame(tick)}
+function motion(){
+  set('motion',paused?'動かす':'静止');$('motion').setAttribute('aria-pressed',String(paused));document.body.classList.toggle('still',paused);gaze=null;paint();
+}
+function sound(){
+  if(off){sounds.stop();off=false}
+  else {off=sounds.start();if(!off)message('この環境では音を再生できません。')}
+  set('soundText',off?'音 ON':'音 OFF');$('sound').setAttribute('aria-pressed',String(off))
+}
+function stats(items){
+  $('readout').replaceChildren();
+  for(const [k,v] of items){
+    const div=document.createElement('div'),l=document.createElement('span'),r=document.createElement('b');
+    div.className='stat';l.textContent=k;r.textContent=v;div.append(l,r);$('readout').append(div)
+  }
+}
+function message(s=''){set('flash',s);show('flash',!!s)}
+function formError(s=''){set('formError',s);show('formError',!!s);if(s)$('formError').scrollIntoView({block:'nearest'})}
+function scrollTop(){window.scrollTo({top:0,behavior:paused?'instant':'smooth'})}
+function detail(id){
+  $(id).open=true;$(id).scrollIntoView({behavior:paused?'instant':'smooth',block:'start'})
+}
+function phase(mode,name,part,legend,seconds=0){
+  view=mode;start=clock();duration=seconds;
+  for(const block of ['intro','working','result','flight'])show(block,block===part);
+  set('phase',name);set('legend',legend);
+  set('serial','FIG. '+name.slice(0,2));
+  cv.setAttribute('aria-label',legend+'。図の座標は等縮尺、眼は装飾です。');
+  set('tag',current.source==='csv'?'CSV  /  LOCAL':'STAR  /  '+String(serial).padStart(2,'0'));
+  paint()
+}
+function action(main,side){
+  set('actionText',main);set('secondary',side);
+  $('go').disabled=false;
+}
+function stopJob(){++epoch;running?.close();running=null}
+function resetData(d,id,goTop=false){
+  stopJob();current=d;serial=id;fit=validation=sample=trial=probe=null;ok=false;angle=0;
+  show('before',true);show('evidence',false);formError();message();$('proof').open=false;
+  $('noise').value=String(d.noise);show('correct',false);set('correct','');
+  phase('ready','01  /  OBSERVE','intro','●  学習用の軌道　× '+d.tracks.length);
+  set('lead',d.source==='sim'?'残されたのは、時刻と座標だけ。軌道から、この星の引力を式にする。':'持ち込んだ座標から引力を推定します。検証用の観測は探索に使いません。');
+  stats([['探索用の観測',d.tracks.reduce((a,t)=>a+t.length,0)+' 点'],[d.split?'末尾30%を検証用に保留':'検証用の軌道を保留',d.test.length+' 点'],['位置ノイズ σ',d.noise?String(d.noise):'0']]);
+  action('法則を探す','自分の式・CSV を試す');
+  if(goTop){$('settings').open=false;scrollTop()}
+}
+function working(mode,txt,head,explain,legend,duration){
+  phase(mode,txt,'working',legend,duration);set('verb',head);set('worknote',explain);
+  action('探索を中止','実験設定')
+}
+function equation(id,text){
+  const area=$(id);area.replaceChildren();area.classList.toggle('long',text.length>29);
+  for(const item of text.split(/(\^[+\-−]?[0-9]+(?:\.[0-9]+)?(?:e-?\d+)?)/g)){
+    if(!item.startsWith('^'))area.append(item);
+    else{const sup=document.createElement('sup');sup.textContent=item.slice(1);area.append(sup)}
+  }
+}
+function explainError(){
+  if(!validation)return '';
+  if(validation.cross>=.04)return '検証軌道に、中心力だけでは説明しにくい横向きの加速度があります。';
+  if(fit.models[0].err>=.02)return '最良候補でも学習誤差が2%以上です。探索できる式の範囲や観測精度を確認してください。';
+  if(validation.accelError>=.02)return '新しい軌道の加速度を再現できません。別の仮説が必要です。';
+  if(validation.positionError>=.01)return '検証軌道の位置誤差が1%以上です。';
+  if(probe&&!probe.ok)return '仮説の差が広がる追加試験で位置誤差が2%以上になりました。';
+  return '基準を満たしませんでした。';
+}
+function result(){
+  const sim=current.source==='sim',model=fit.models[0],canFly=sim&&ok&&!!fit.plan;
+  phase('result','04  /  '+(ok?'SUPPORTED':'UNRESOLVED'),'result',sim?'白　検証用の観測　／　赤破線　予測':'白　検証用の軌道　／　薄線　学習用');
+  set('verdict',ok?'予測が一致。':'未解決。');
+  $('verdict').style.color=ok?WHITE:RED;
+  equation('expression','a(r) ≈ '+model.expr);
+  set('meaning',ok?(sim?'別の軌道でも予測が基準内に収まりました。'+(fit.plan?'この式で、星の裏へ飛びます。':'この式では飛行条件を決められません。'):'保留した位置データから推定した加速度と一致しました。ほかの式も同じ範囲を説明できる可能性があります。'):explainError());
+  stats([['調べた式の構造',fit.count.toLocaleString('en-US')],['検証誤差  /  加速度',pct(validation.accelError)],
+    ...(sim?[['検証誤差  /  位置',pct(validation.positionError)]]:[]),...(probe?[['追加試験  /  位置',pct(probe.error)]]:[])]);
+  show('reveal',sim);set('reveal',$('correct').hidden?'仕込んだ式を開く ＋':'仕込んだ式を隠す −');
+  action(canFly?'推定式で飛ぶ':'検証の内訳を見る',canFly?'検証の内訳を見る':'実験設定')
+}
+function scatter(rows,curve,held){
+  const g=$('plot').getContext('2d'),w=870,h=494;g.clearRect(0,0,w,h);
+  const joined=[...rows,...curve,...held],xs=joined.map(p=>p.r),ys=joined.map(p=>p.a);
+  const min=Math.min(...xs),max=Math.max(...xs),low=Math.min(0,...ys),high=Math.max(1e-9,...ys);
+  const X=x=>99+(x-min)/(max-min)*720,Y=y=>415-((y-low)/(high-low))*370;
+  for(let j=0;j<=4;j++){
+    const v=min+(max-min)*j/4,a=low+(high-low)*j/4;
+    pen(g,X(v),41,X(v),415,'#c0bdac',1.3);pen(g,99,Y(a),819,Y(a),'#c0bdac',1.3);
+    letter(g,+v.toPrecision(3)+'',X(v),444,20,INK,'center');
+    letter(g,+a.toPrecision(3)+'',82,Y(a),20,INK,'right')
+  }
+  letter(g,'r',838,443,25,INK);letter(g,'a',75,19,22,INK);
+  for(const p of rows)disk(g,X(p.r),Y(p.a),5,INK);
+  g.beginPath();for(const p of curve)g.lineTo(X(p.r),Y(p.a));g.strokeStyle='#e34320';g.lineWidth=3.7;g.stroke();
+  for(let i=0;i<held.length;i+=Math.max(1,Math.ceil(held.length/50))){const p=held[i];ast(g,X(p.r),Y(p.a),6,'#772fc7',0,4,.69)}
+}
+function evidence(){
+  show('before',false);show('evidence',true);
+  const held=derive(current.test,current.noise).rows;
+  scatter(sample.rows,fit.curve,held);$('rank').replaceChildren();
+  for(const m of fit.models){
+    const row=document.createElement('tr');
+    for(const s of [m.expr,pct(m.err),m.cost]){const td=document.createElement('td');td.textContent=s;row.append(td)}
+    $('rank').append(row)
+  }
+  set('summary',sample.total+' 点の加速度から '+sample.n+' 点を使用。探索範囲は r = '+sample.rMin.toFixed(3)+'〜'+sample.rMax.toFixed(3)+'。検証用 '+held.length+' 点の加速度誤差は '+pct(validation.accelError)+'。');
+  set('cross','接線成分比の最大値は学習時 '+pct(sample.cross)+'、検証時 '+pct(validation.cross)+'。');
+  set('probe',probe?'上位 '+fit.probe.used+' 式の予測を比較し、食い違いが最大になる初速を選択。半径1での推定円軌道速度の '+Math.round(fit.probe.u*100)+'% で追加飛行し、位置誤差は '+pct(probe.error)+'。':current.source==='csv'?'CSV は持ち込んだ座標の検証のみです。':'追加試験に使える比較候補または軌道がありません。')
+}
+async function solve(){
+  stopJob();const id=epoch;message();show('correct',false);show('evidence',false);show('before',true);
+  const d=current,sim=d.source==='sim';
+  try{
+    working('scan','02  /  DIFFERENTIATE','軌道を読む。','位置を時間で2回微分し、中心向きの加速度を取り出します。','時刻・座標 → 距離・加速度',1.28);
+    stats([['入力','t , x , y'],['検証データ','未使用']]);sounds.cue('scan');
+    await waitFor(paused?12:100);if(id!==epoch)return;
+    sample=observations(d);
+    if(sample.reason)throw Error(sample.reason);
+    await waitFor(paused?10:1160);if(id!==epoch)return;
+    working('solve','03  /  SYNTHESIZE','式を組む。','項を組み合わせ、実数の指数と係数を調整しています。','数式の探索',1.6);
+    stats([['距離の範囲',sample.rMin.toFixed(3)+' – '+sample.rMax.toFixed(3)],['探索に使用',sample.n+' 点']]);
+    sounds.cue('solve');const machine=engine();running=machine;
+    const reply=await machine.run({op:'fit',rows:sample.rows,isSim:sim});
+    if(id!==epoch)return;fit=reply;
+    stats([['探索した構造',fit.count.toLocaleString('en-US')],['学習誤差',pct(fit.models[0].err)]]);
+    paint();await waitFor(paused?20:1250);if(id!==epoch)return;
+    working('check','04  /  BLIND TEST','式を疑う。','式を固定し、探索から外しておいた軌道で確かめます。',sim?'白　検証用の観測　／　赤破線　予測':'白　検証用の軌道',1.58);
+    const val=await machine.run({op:'check',test:d.test,noise:d.noise,initial:d.initial});
+    if(id!==epoch)return;validation=val;probe=verifyProbe(fit.probe,d);
+    ok=validation.ok&&(!probe||probe.ok);
+    machine.close();running=null;
+    await waitFor(paused?15:1560);if(id!==epoch)return;
+    evidence();result();sounds.cue(ok?'reveal':'miss')
+  }catch(e){
+    if(id!==epoch)return;
+    resetData(d,serial);message('判定保留　'+e.message)
+  }
+}
+function setAngle(num){
+  angle=Number(num);
+  for(const b of document.querySelectorAll('[data-angle]'))b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===angle));
+  if(fit?.plan){
+    set('aimInfo','次の発射角　'+(fit.plan.angle+angle).toFixed(4)+'°');
+    if(view==='hit'||view==='miss')set('actionText','この角度で再飛行')
+  }
+}
+async function launch(){
+  stopJob();const id=epoch;const p=fit.plan,da=angle;
+  trial=shoot(current.force,p,da);trial.delta=da;
+  phase('fly','05  /  FLYBY','flight','赤　飛行軌道　／　黒破線　飛行計画',3.5);
+  set('arrival','星の裏へ。');show('deltas',false);show('aimInfo',false);
+  set('range','推定式から発射角と速さを決定。ここからは、仮想の星の引力だけで飛びます。');
+  stats([['発射角',(p.angle+da).toFixed(5)+'°'],['初速',p.speed.toFixed(5)],['ゲート半径',p.radius.toFixed(3)]]);
+  action('飛行を中止','推定式に戻る');sounds.cue('launch');
+  await waitFor(paused?10:3550);if(id!==epoch)return;
+  const passed=trial.pass;
+  phase(passed?'hit':'miss','05  /  '+(passed?'GATE CLEARED':'GATE MISSED'),'flight','拡大図　黄緑がゲート、赤が軌道');
+  set('arrival',passed?'ゲート通過。':'ゲートを外れた。');
+  set('range',passed?'発射後の軌道修正はゼロ。角度をずらすと、どこまで予測が通用するでしょう。':da?'発射角を基準に戻すと、結果はどう変わるでしょう。':'観測範囲外での推定誤差や、積分誤差の影響が考えられます。');
+  stats([['今回の発射角',(p.angle+da).toFixed(5)+'°'],['中心までの最短距離',trial.closest<.00001?'< 0.00001':trial.closest.toFixed(6)],['ゲート半径',p.radius.toFixed(3)]]);
+  show('deltas',true);show('aimInfo',true);setAngle(da);action('もう一度飛ぶ','推定式に戻る');sounds.cue(passed?'hit':'miss')
+}
+function save(content,name,type){
+  const link=document.createElement('a');const address=URL.createObjectURL(new Blob([content],{type}));link.href=address;link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(address),15000)
+}
+function changeRun(fn,scroll=true){
+  try{const d=fn();resetData(d,serial+1,scroll);sounds.cue('switch')}
+  catch(e){formError(e.message)}
+}
+$('go').onclick=()=>{
+  if(view==='ready')solve();
+  else if(view==='result'){
+    if(ok&&fit.plan&&current.force){setAngle(0);launch()}else detail('proof')
+  }else if(view==='hit'||view==='miss')launch();
+  else if(view==='fly'){stopJob();result()}
+  else resetData(current,serial)
+};
+$('secondary').onclick=()=>{
+  if(['fly','hit','miss'].includes(view)){stopJob();result()}
+  else if(view==='result'&&ok&&fit.plan&&current.force)detail('proof');
+  else detail('settings')
+};
+$('reset').onclick=()=>{resetData(world(baseLaw),1);$('settings').open=false};
+$('next').onclick=()=>{
+  for(let j=0;j<16;j++){
+    try{const d=world(randomLaw(),+$('noise').value,Math.random()*1e9);resetData(d,serial+1);sounds.cue('switch');return}catch(_){}
+  }
+  message('観測に使える星を作れませんでした。もう一度お試しください。')
+};
+$('reveal').onclick=()=>{
+  const visible=$('correct').hidden;
+  set('correct','a(r) = '+current.expr);show('correct',visible);
+  set('reveal',visible?'仕込んだ式を隠す −':'仕込んだ式を開く ＋')
+};
+$('open').onclick=()=>detail('settings');
+$('apply').onclick=()=>changeRun(()=>world($('custom').value.trim(),+$('noise').value,decimalSeed()));
+function decimalSeed(){return Math.floor(Math.random()*1e9)}
+$('odd').onclick=()=>{$('custom').value='1.1 + 0.13*sin(31*r)';$('custom').focus()};
+$('noise').onchange=()=>{
+  const n=+$('noise').value;
+  try{const data=current.force?world(current.expr,n,current.seed):{...current,noise:n};resetData(data,serial)}
+  catch(e){$('noise').value=String(current.noise);formError(e.message)}
+};
+$('import').onclick=()=>changeRun(()=>{
+  if(new Blob([$('paste').value]).size>2e6)throw Error('2 MB 以内の CSV を使ってください。');
+  return loadCSV($('paste').value,+$('noise').value)
+});
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;$('paste').value='';
+  if(f.size>2e6){e.target.value='';formError('2 MB 以内の CSV を選んでください。');return}
+  try{$('paste').value=await f.text();formError()}catch(_){formError('ファイルを読み取れません。テキスト欄に貼り付けてください。')}
+  e.target.value=''
+};
+$('export').onclick=()=>save(csvFrom(current),'hakushi-orbits.csv','text/csv');
+$('download').onclick=()=>{
+  const payload={format:'HAKUSHI 2',source:current.source,noise:current.noise,training:sample.rows,candidates:fit.models,
+  tested:fit.count,validation:{acceleration:validation.accelError,position:validation.positionError,tangential:validation.cross},probe:probe&&{speedFactor:fit.probe.u,error:probe.error},accepted:ok,gatePlan:fit.plan,gateResult:trial&&{deltaDegrees:trial.delta,closest:trial.closest,passed:trial.pass},observations:[...current.tracks,current.test]};
+  save(JSON.stringify(payload,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?'invalid':v,2),'hakushi-result.json','application/json')
+};
+$('top').onclick=scrollTop;
+for(const b of document.querySelectorAll('[data-angle]'))b.onclick=()=>setAngle(b.dataset.angle);
+$('sound').onclick=sound;
+$('motion').onclick=()=>{paused=!paused;motion()};
+cv.addEventListener('pointermove',e=>{
+  if(paused)return;const r=cv.getBoundingClientRect();gaze={x:2*(e.clientX-r.left)/r.width-1,y:2*(e.clientY-r.top)/r.height-1}
+});
+cv.addEventListener('pointerleave',()=>gaze=null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&off)sound();if(!document.hidden)paint()});
+window.addEventListener('pagehide',()=>{if(off)sound()});
+loadArt();motion();resetData(current,serial);
+
+</script></body></html>
