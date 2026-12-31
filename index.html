@@ -1097,10 +1097,37 @@ function observations(d){
   return {rows:Array.from({length:n},(_,i)=>{const {r,a}=good[Math.floor((i+.5)*good.length/n)];return {r,a}}),cross,rMin,rMax,n,total:all.length,reason};
 }
 function relativeRMSE(vals,truth){
-  let ss=0,sy=0;
   if(!truth.length||vals.length!==truth.length)return Infinity;
-  for(let i=0;i<truth.length;i++){ss+=(vals[i]-truth[i])**2;sy+=truth[i]**2}
-  return sy>0&&isFinite(ss)?Math.sqrt(ss/sy):Infinity;
+  let ss=0,sy=0,different=false;
+  for(let i=0;i<truth.length;i++){
+    const residual=vals[i]-truth[i];
+    different||=residual!==0;
+    ss+=residual**2;sy+=truth[i]**2;
+  }
+  // Keep the original rounding when the sums and their ratio are normal doubles.
+  const minNormal=2**-1022,ratio=ss/sy;
+  if(Number.isFinite(sy)&&sy>=minNormal){
+    if(!different)return 0;
+    if(ss>=minNormal&&Number.isFinite(ratio)&&ratio>=minNormal)return Math.sqrt(ratio);
+  }
+
+  // Rescale near the middle of the positive exponent range. This leaves room
+  // for the norm to grow and avoids rounding tiny residuals to zero before hypot.
+  let maxAbs=0;
+  for(let i=0;i<truth.length;i++){
+    const p=vals[i],a=truth[i];
+    if(!Number.isFinite(p)||!Number.isFinite(a))return Infinity;
+    maxAbs=Math.max(maxAbs,Math.abs(p),Math.abs(a));
+  }
+  const scale=Math.max(Number.MIN_VALUE,maxAbs/2**512);
+  let errorNorm=0,truthNorm=0;
+  for(let i=0;i<truth.length;i++){
+    const p=vals[i],a=truth[i],residual=p-a;
+    const scaledError=Number.isFinite(residual)?residual/scale:p/scale-a/scale;
+    errorNorm=Math.hypot(errorNorm,scaledError);
+    truthNorm=Math.hypot(truthNorm,a/scale);
+  }
+  return truthNorm>0?errorNorm/truthNorm:Infinity;
 }
 function compareHoldoutByRadius(models,rows,minRadius,maxRadius){
   const inside=[],outside=[];
@@ -1598,6 +1625,7 @@ function explainError(){
   if(!validation)return '';
   if(validation.cross>=.04)return '検証軌道に、中心力だけでは説明しにくい横向きの加速度があります。';
   if(fit.models[0].err>=.02)return '最良候補でも学習誤差が2%以上です。探索できる式の範囲や観測精度を確認してください。';
+  if(!Number.isFinite(validation.accelError))return '加速度誤差を算出できません。検証用の座標と式の適用範囲を確認してください。';
   if(validation.accelError>=.02)return '新しい軌道の加速度を再現できません。別の仮説が必要です。';
   if(validation.positionError>=.01)return '検証軌道の位置誤差が1%以上です。';
   if(probe&&!probe.ok)return '仮説の差が広がる追加試験で位置誤差が2%以上になりました。';

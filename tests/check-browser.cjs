@@ -77,8 +77,21 @@ test('the actual page delivers the same comparison with a Worker and without one
 
     await page.locator('#reset').click();
     assert.equal(await page.locator('#evidence').isVisible(), false);
-    if (!useWorker) {
-      await page.locator('#open').click();
+    await page.locator('#open').click();
+    if (useWorker) {
+      // A constant-acceleration training track and a stationary holdout at r = 1.5.
+      const lines = ['track,t,x,y'];
+      for (let i = 0; i < 97; i++) lines.push([1, i/64, 2 - (i/64)**2/2, 0].join(','));
+      for (let i = 0; i < 70; i++) lines.push([2, i/64, 1.5, 0].join(','));
+      await page.locator('#paste').fill(lines.join('\n'));
+      await page.locator('#import').click();
+      const still = await solveAndSave(page);
+      assert.equal(still.accepted, false);
+      assert.deepEqual(still.validation.radiusComparison.errors[0],
+        {overall: 'invalid', inside: 'invalid', outside: null});
+      assert.match(await page.locator('#meaning').innerText(), /算出できません/);
+      assert.match(await page.locator('#rank').innerText(), /算出不能/);
+    } else {
       await page.locator('#file').setInputFiles(path.join(__dirname, '..', 'HAKUSHI-blind.csv'));
       await page.waitForFunction(() => document.getElementById('paste').value.startsWith('track,t,x,y'));
       await page.locator('#import').click();

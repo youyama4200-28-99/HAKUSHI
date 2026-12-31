@@ -48,6 +48,24 @@ test('no points, zero denominator, nonfinite prediction and a finite signed resi
   assert.equal(outside.errors[0].outside, outside.errors[0].overall);
 });
 
+test('a finite ratio survives overflow or underflow of intermediate squares', () => {
+  const {compareHoldoutByRadius: compare, relativeRMSE} = lab();
+  for (const [prediction, observed, expected] of [
+    [1e200, 2, 5e199],
+    [1e-200, 2e-200, 0.5],
+    [0, 1e-200, 1],
+    [-Number.MAX_VALUE, Number.MAX_VALUE, 2]
+  ]) {
+    const model = {f: () => prediction};
+    const rows = [{r: 1, a: observed}, {r: 3, a: observed}];
+    const [error] = compare([model], rows, 1, 2).errors;
+    for (const group of ['overall', 'inside', 'outside']) near(error[group] / expected, 1);
+  }
+  // Four residuals of size m have norm 2m. Dividing each by 2 first would erase them.
+  const m = Number.MIN_VALUE;
+  assert.equal(relativeRMSE([2, m, m, m, m], [2, 0, 0, 0, 0]), m);
+});
+
 test('the demo uses analytic ellipses and holds back the wider orbit', () => {
   const app = lab();
   const data = app.loadCSV(app.exampleCSV());
