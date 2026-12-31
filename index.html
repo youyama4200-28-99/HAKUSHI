@@ -77,12 +77,23 @@ input[type=file]{display:block;width:100%;font-size:14px}
 .solid,.outline{font-size:14px;min-height:44px;padding:11px 18px;border:2px solid var(--ink)}
 .solid{background:var(--ink);color:var(--acid)}.solid:hover:enabled,.outline:hover:enabled{background:var(--acid);color:var(--ink)}
 select{margin:10px 0}.body .wide{display:block;width:100%}
-table{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--ink);font:600 14px/1.56 var(--mono)}td,th{text-align:left;padding:9px 4px;vertical-align:middle;border-bottom:1px solid #aba995;overflow-wrap:anywhere}
-td:nth-child(n+2),th:nth-child(n+2){text-align:right}th{font:800 13px var(--ja)}tr:first-child td{background:var(--acid)}th:nth-child(2){width:28%}th:last-child{width:17%}
+.comparison{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--ink);font:600 13px/1.56 var(--mono)}
+.comparison th,.comparison td{text-align:left;padding:9px 4px;vertical-align:middle;border-bottom:1px solid #aba995;overflow-wrap:anywhere}
+.comparison :is(th,td):nth-child(n+2){text-align:right}.comparison thead th{font:800 13px var(--ja)}
+.comparison thead th:nth-child(2),.comparison thead th:nth-child(n+4){width:92px}.comparison thead th:nth-child(3){width:62px}
+.comparison tbody tr:first-child{background:var(--acid)}.comparison .metric-label{display:none}
+#radius-summary{margin-bottom:8px}#evidence .comparison+p,.radius-notes{margin-top:12px}
 #plot{display:block;max-width:100%;width:100%;background:var(--bone);aspect-ratio:1.76}
 #formError{color:#8a1f14;font-weight:800}
 .endbar{justify-content:space-between;font:800 12px/1.5 var(--mono);padding:19px 4%;gap:10px;color:var(--acid)}
 #top{padding:7px 12px;border:1px solid;white-space:nowrap}
+@media(min-width:701px){.comparison td{white-space:nowrap}}
+@media(min-width:1151px){#evidence{grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:4%}}
+@media(min-width:901px) and (max-width:1150px){
+  #evidence{display:block}#evidence>div+div{margin-top:26px}
+  .radius-plot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 4%;align-items:start}
+  .radius-plot h3{grid-column:1/-1}.radius-notes{margin-top:0}
+}
 @media(min-width:901px) and (max-width:1120px){.panel{gap:16px;padding:25px 31px}#intro h1{font-size:15.7cqw}.utils{gap:15px}.copy{font-size:15px}.eq{margin-block:16px}.sub{font-size:14px}.action{padding-block:14px}}
 @media(max-width:900px){
   header{height:58px;gap:12px;padding:0 4vw}.brand small{display:none}.brand svg{width:min(34vw,184px)}.utils{gap:17px;font-size:13px}
@@ -101,7 +112,15 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}th{font:800 13px var(--ja)}
   .art:before,.art:after{height:8px}.panel{padding:16px 5.8%;gap:15px}.stat{font-size:12px;padding-top:7px}.stat b{font-size:13px}
   .inputrow{flex-wrap:wrap}.body{font-size:14px}.controls{padding:6px 5%}.barcode{height:14px;width:65px}
 }
-@media(max-width:370px){.brand svg{width:29vw}.utils{gap:10px}header{padding:0 3.2vw}.stat{font-size:11px}td,th{font-size:12px}.sidefoot{gap:5px}}
+@media(max-width:700px){
+  .comparison,.comparison tbody{display:block}
+  .comparison thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .comparison tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:10px 6px;border-bottom:1px solid #aba995}
+  .comparison tbody th{grid-column:1/-1}.comparison tbody td:nth-child(4){grid-column:1}
+  .comparison tbody :is(th,td):nth-child(n){text-align:left;padding:0;border:0}
+  .comparison .metric-label{display:block;font:800 12px/1.4 var(--ja)}
+}
+@media(max-width:370px){.brand svg{width:29vw}.utils{gap:10px}header{padding:0 3.2vw}.stat{font-size:11px}.sidefoot{gap:5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 body.still *{animation:none!important}
 </style></head>
@@ -164,10 +183,12 @@ body.still *{animation:none!important}
 <div class="inputrow"><button id="apply" class="solid">この式で星を作る</button><button id="odd" class="outline">難問を入力</button></div>
 <h3>位置ノイズ</h3>
 <label for="noise">各座標の標準偏差　</label><select id="noise"><option value="0">なし</option><option value="0.00001">0.00001</option><option value="0.0001">0.0001</option><option value="0.001">0.001</option></select>
-<p class="small">仮想の星では各座標に独立な正規乱数を加えます。CSV では測定誤差の想定値として平滑化にのみ使います。設定は新しい星や読み込みにも適用されます。</p>
+<p class="small">仮想の星では各座標に独立な正規乱数を加えます。CSV と合成例では測定誤差の想定値として平滑化にのみ使います。設定は新しい星や読み込みにも適用されます。</p>
 </div>
 <div>
 <h3>座標だけで挑む</h3>
+<p>振幅の違う合成の楕円軌道2本を読み込み、学習した半径の外で加速度の予測を比べます。</p>
+<div class="inputrow"><button id="example" class="outline">合成の楕円軌道を試す</button></div>
 <p><a href="HAKUSHI-blind.csv" download="HAKUSHI-blind.csv"><b>追試用の観測データを保存 ↓</b></a>　別のプログラムで計算した4本の軌道です。保存したファイルを下で選び、「CSV を読み込む」を押してください。</p>
 <p>CSV の先頭行を <code>track,t,x,y</code> とし、最後の軌道を検証用に残します。<code>t,x,y</code> の1軌道なら、先頭70%で探索し、残りを検証します。</p>
 <div class="inputrow"><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" aria-label="観測CSVを選択"></div>
@@ -181,13 +202,18 @@ body.still *{animation:none!important}
 <details id="proof"><summary data-n="02">観測と推定式を照合する</summary>
 <p id="before">法則を探すと、ここに散布図、候補式、検証誤差が表示されます。</p>
 <div class="body" id="evidence" hidden>
-<div><h3>距離と中心加速度</h3>
+<div class="radius-plot"><h3>距離と中心加速度</h3>
+<div>
 <canvas id="plot" width="870" height="494" role="img" aria-label="距離 r と中心加速度 a の観測点および推定曲線"></canvas>
-<p class="small">● 黒は学習点　╱ 赤は推定式　◆ 紫は検証点</p>
-<p id="summary"></p><p id="probe"></p><p id="cross"></p></div>
+<p class="small">● 黒は学習点　╱ 赤は推定式　◆ 紫は検証点</p></div>
+<div class="radius-notes"><p id="summary"></p><p id="probe"></p><p id="cross"></p></div></div>
 <div><h3>候補式の比較</h3>
-<table><thead><tr><th>推定式 a(r)</th><th>学習誤差</th><th>複雑度</th></tr></thead><tbody id="rank"></tbody></table>
-<p class="small">1行目が採用候補です。観測範囲でほぼ同じ予測をする式をまとめて、上位8件まで示します。表示は有効数字6桁に丸め、検証には丸める前の係数を使います。</p>
+<p id="radius-summary" class="small"></p>
+<table class="comparison" role="table" aria-describedby="radius-summary"><thead role="rowgroup"><tr role="row">
+<th scope="col" role="columnheader">推定式 a(r)</th><th scope="col" role="columnheader">学習誤差</th><th scope="col" role="columnheader">複雑度</th><th scope="col" role="columnheader">検証<br>全体</th><th scope="col" role="columnheader">検証<br>範囲内</th><th scope="col" role="columnheader">検証<br>範囲外</th>
+</tr></thead><tbody id="rank" role="rowgroup"></tbody></table>
+<p class="small">検証欄は保留した点での加速度誤差です。似た予測をする式をまとめ、上位8件まで示します。候補の順番と採用式（1行目）は検証前に確定します。式は有効数字6桁で表示し、検証には丸める前の係数を使います。</p>
+<p class="small">範囲内でも学習点がまばらな区間があります。ここでの一致は、法則の一意性や未観測の半径での予測精度を保証しません。</p>
 <div class="inputrow"><button id="download" class="solid">探索記録を保存 ↓</button></div></div>
 </div>
 </details>
@@ -1047,6 +1073,17 @@ function loadCSV(csv,noise=0){
 function csvFrom(d){
   return ['track,t,x,y',...[...d.tracks,d.test].flatMap((tr,i)=>tr.map(p=>[i+1,p.t,p.x,p.y].join(',')))].join('\r\n');
 }
+function exampleCSV(){
+  // Analytic solutions for the same harmonic central force a(r) = r.
+  const lines=['track,t,x,y'];
+  for(const [track,A,B] of [[1,1.35,1.15],[2,2.4,.55]]){
+    for(let i=0;i<=256;i++){
+      const t=i/64;
+      lines.push([track,t,A*Math.cos(t),B*Math.sin(t)].join(','));
+    }
+  }
+  return lines.join('\n');
+}
 function observations(d){
   const measurements=d.tracks.map(tr=>derive(tr,d.noise)),all=measurements.flatMap(m=>m.rows);
   const cross=Math.max(...measurements.map(m=>m.cross));
@@ -1060,15 +1097,59 @@ function observations(d){
   return {rows:Array.from({length:n},(_,i)=>{const {r,a}=good[Math.floor((i+.5)*good.length/n)];return {r,a}}),cross,rMin,rMax,n,total:all.length,reason};
 }
 function relativeRMSE(vals,truth){
-  let ss=0,sy=0;
   if(!truth.length||vals.length!==truth.length)return Infinity;
-  for(let i=0;i<truth.length;i++){ss+=(vals[i]-truth[i])**2;sy+=truth[i]**2}
-  return sy>0&&isFinite(ss)?Math.sqrt(ss/sy):Infinity;
+  let ss=0,sy=0,different=false;
+  for(let i=0;i<truth.length;i++){
+    const residual=vals[i]-truth[i];
+    different||=residual!==0;
+    ss+=residual**2;sy+=truth[i]**2;
+  }
+  // Keep the original rounding when the sums and their ratio are normal doubles.
+  const minNormal=2**-1022,ratio=ss/sy;
+  if(Number.isFinite(sy)&&sy>=minNormal){
+    if(!different)return 0;
+    if(ss>=minNormal&&Number.isFinite(ratio)&&ratio>=minNormal)return Math.sqrt(ratio);
+  }
+
+  // Rescale near the middle of the positive exponent range. This leaves room
+  // for the norm to grow and avoids rounding tiny residuals to zero before hypot.
+  let maxAbs=0;
+  for(let i=0;i<truth.length;i++){
+    const p=vals[i],a=truth[i];
+    if(!Number.isFinite(p)||!Number.isFinite(a))return Infinity;
+    maxAbs=Math.max(maxAbs,Math.abs(p),Math.abs(a));
+  }
+  const scale=Math.max(Number.MIN_VALUE,maxAbs/2**512);
+  let errorNorm=0,truthNorm=0;
+  for(let i=0;i<truth.length;i++){
+    const p=vals[i],a=truth[i],residual=p-a;
+    const scaledError=Number.isFinite(residual)?residual/scale:p/scale-a/scale;
+    errorNorm=Math.hypot(errorNorm,scaledError);
+    truthNorm=Math.hypot(truthNorm,a/scale);
+  }
+  return truthNorm>0?errorNorm/truthNorm:Infinity;
 }
-function verifyEquation(best,data){
+function compareHoldoutByRadius(models,rows,minRadius,maxRadius){
+  const inside=[],outside=[];
+  rows.forEach(({r},i)=>(r>=minRadius&&r<=maxRadius?inside:outside).push(i));
+  const truth=rows.map(p=>p.a);
+  const insideTruth=inside.map(i=>truth[i]),outsideTruth=outside.map(i=>truth[i]);
+  const errors=models.map(({f})=>{
+    const predicted=rows.map(p=>f(p.r));
+    return {
+      overall:rows.length?relativeRMSE(predicted,truth):null,
+      inside:inside.length?relativeRMSE(inside.map(i=>predicted[i]),insideTruth):null,
+      outside:outside.length?relativeRMSE(outside.map(i=>predicted[i]),outsideTruth):null
+    };
+  });
+  return {minRadius,maxRadius,insideCount:inside.length,outsideCount:outside.length,errors};
+}
+function verifyEquation(models,data,minRadius,maxRadius){
+  const best=models[0];
   const f=best.f, known=data.test;
   const {rows,cross}=derive(known,data.noise);
-  const accelError=relativeRMSE(rows.map(p=>f(p.r)),rows.map(p=>p.a));
+  const radiusComparison=compareHoldoutByRadius(models,rows,minRadius,maxRadius);
+  const accelError=radiusComparison.errors[0].overall??Infinity;
   const dt=known[1].t-known[0].t;
   let trajectory=[],positionError=null;
   // Imported data has no exact launch velocity. Validate inferred accelerations only.
@@ -1077,7 +1158,7 @@ function verifyEquation(best,data){
     positionError=relativeRMSE(trajectory.flatMap(p=>[p.x,p.y]),known.flatMap(p=>[p.x,p.y]));
   }
   const ok=best.err<.02&&accelError<.02&&cross<.04&&(positionError===null||positionError<.01);
-  return {ok,accelError,cross,positionError,trajectory};
+  return {ok,accelError,cross,positionError,trajectory,radiusComparison,rows};
 }
 
 // Optical plate. Track coordinates are projected with one common linear scale.
@@ -1378,21 +1459,23 @@ function stressTest(models){
   return trial;
 }
 function isolated(){
-  let chosen=null;
+  let fitted=null;
   return function handle(msg){
     if(msg.op==='fit'){
+      fitted=null;
       const {models,count,identifiable}=discover(msg.rows);
-      chosen=identifiable?models[0]:null;
+      const chosen=identifiable?models[0]:null;
       if(!chosen)throw Error('データから安定した式を絞り込めません。');
       const a=msg.rows[0].r,b=msg.rows.at(-1).r;
       const curve=Array.from({length:181},(_,i)=>{let r=a+(b-a)*i/180;return {r,a:chosen.f(r)}});
       const candidate=msg.isSim?aim(chosen.f):null;
-      return {count,curve,models:models.slice(0,8).map(({expr,err,cost})=>({expr,err,cost})),plan:candidate,
+      fitted={models:models.slice(0,8),minRadius:a,maxRadius:b};
+      return {count,curve,models:fitted.models.map(({expr,err,cost})=>({expr,err,cost})),plan:candidate,
         aimPath:candidate?shoot(chosen.f,candidate).points:null,
         probe:msg.isSim?stressTest(models):null};
     }
-    if(!chosen)throw Error('先に式を探索してください。');
-    return verifyEquation(chosen,msg);
+    if(!fitted)throw Error('先に式を探索してください。');
+    return verifyEquation(fitted.models,msg,fitted.minRadius,fitted.maxRadius);
   }
 }
 function verifyProbe(probe,d){
@@ -1418,7 +1501,7 @@ function engine(){
     if(item){clearTimeout(item.timer);slow(item.msg).then(item.resolve,item.reject)}
   };
   try{
-    const source=[discover,stressTest,aim,shoot,orbit2D,derive,relativeRMSE,verifyEquation,isolated].map(f=>f.toString()).join('\n')+
+    const source=[discover,stressTest,aim,shoot,orbit2D,derive,relativeRMSE,compareHoldoutByRadius,verifyEquation,isolated].map(f=>f.toString()).join('\n')+
       '\nconst receive=isolated();onmessage=e=>{try{postMessage({value:receive(e.data)})}catch(err){postMessage({error:err.message})}};';
     const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
     try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
@@ -1448,6 +1531,10 @@ function pct(x){
   if(x===null||x===undefined)return '—';
   if(!Number.isFinite(x))return '範囲外';
   return x<1e-7?'< 0.00001%':x<=.00001?(100*x).toFixed(5)+'%':x>50?'> 5000%':(100*x).toFixed(3)+'%';
+}
+function comparisonPct(x){
+  if(x===null)return '該当なし';
+  return Number.isFinite(x)?pct(x):'算出不能';
 }
 
 const $=id=>document.getElementById(id);
@@ -1503,7 +1590,8 @@ function phase(mode,name,part,legend,seconds=0){
   set('phase',name);set('legend',legend);
   set('serial','FIG. '+name.slice(0,2));
   cv.setAttribute('aria-label',legend+'。図の座標は等縮尺、眼は装飾です。');
-  set('tag',current.source==='csv'?'CSV  /  LOCAL':'STAR  /  '+String(serial).padStart(2,'0'));
+  const csvTag=current.example?'SYNTHETIC  /  CSV':'CSV  /  LOCAL';
+  set('tag',current.source==='csv'?csvTag:'STAR  /  '+String(serial).padStart(2,'0'));
   paint()
 }
 function action(main,side){
@@ -1516,7 +1604,8 @@ function resetData(d,id,goTop=false){
   show('before',true);show('evidence',false);formError();message();$('proof').open=false;
   $('noise').value=String(d.noise);show('correct',false);set('correct','');
   phase('ready','01  /  OBSERVE','intro','●  学習用の軌道　× '+d.tracks.length);
-  set('lead',d.source==='sim'?'残されたのは、時刻と座標だけ。軌道から、この星の引力を式にする。':'持ち込んだ座標から引力を推定します。検証用の観測は探索に使いません。');
+  const csvLead=d.example?'合成例の楕円軌道2本を読み込みました。':'持ち込んだ座標から引力を推定します。';
+  set('lead',d.source==='sim'?'残されたのは、時刻と座標だけ。軌道から、この星の引力を式にする。':csvLead+'検証用の観測は探索に使いません。');
   stats([['探索用の観測',d.tracks.reduce((a,t)=>a+t.length,0)+' 点'],[d.split?'末尾30%を検証用に保留':'検証用の軌道を保留',d.test.length+' 点'],['位置ノイズ σ',d.noise?String(d.noise):'0']]);
   action('法則を探す','自分の式・CSV を試す');
   if(goTop){$('settings').open=false;scrollTop()}
@@ -1536,6 +1625,7 @@ function explainError(){
   if(!validation)return '';
   if(validation.cross>=.04)return '検証軌道に、中心力だけでは説明しにくい横向きの加速度があります。';
   if(fit.models[0].err>=.02)return '最良候補でも学習誤差が2%以上です。探索できる式の範囲や観測精度を確認してください。';
+  if(!Number.isFinite(validation.accelError))return '加速度誤差を算出できません。検証用の座標と式の適用範囲を確認してください。';
   if(validation.accelError>=.02)return '新しい軌道の加速度を再現できません。別の仮説が必要です。';
   if(validation.positionError>=.01)return '検証軌道の位置誤差が1%以上です。';
   if(probe&&!probe.ok)return '仮説の差が広がる追加試験で位置誤差が2%以上になりました。';
@@ -1548,7 +1638,7 @@ function result(){
   $('verdict').style.color=ok?WHITE:RED;
   equation('expression','a(r) ≈ '+model.expr);
   set('meaning',ok?(sim?'別の軌道でも予測が基準内に収まりました。'+(fit.plan?'この式で、星の裏へ飛びます。':'この式では飛行条件を決められません。'):'保留した位置データから推定した加速度と一致しました。ほかの式も同じ範囲を説明できる可能性があります。'):explainError());
-  stats([['調べた式の構造',fit.count.toLocaleString('en-US')],['検証誤差  /  加速度',pct(validation.accelError)],
+  stats([['調べた式の構造',fit.count.toLocaleString('en-US')],['検証誤差  /  加速度',comparisonPct(validation.accelError)],
     ...(sim?[['検証誤差  /  位置',pct(validation.positionError)]]:[]),...(probe?[['追加試験  /  位置',pct(probe.error)]]:[])]);
   show('reveal',sim);set('reveal',$('correct').hidden?'仕込んだ式を開く ＋':'仕込んだ式を隠す −');
   action(canFly?'推定式で飛ぶ':'検証の内訳を見る',canFly?'検証の内訳を見る':'実験設定')
@@ -1571,16 +1661,31 @@ function scatter(rows,curve,held){
 }
 function evidence(){
   show('before',false);show('evidence',true);
-  const held=derive(current.test,current.noise).rows;
+  const {rows:held,radiusComparison}=validation;
+  const {minRadius,maxRadius,insideCount,outsideCount,errors}=radiusComparison;
   scatter(sample.rows,fit.curve,held);$('rank').replaceChildren();
-  for(const m of fit.models){
-    const row=document.createElement('tr');
-    for(const s of [m.expr,pct(m.err),m.cost]){const td=document.createElement('td');td.textContent=s;row.append(td)}
+  const labels=['学習誤差','複雑度','検証 全体','検証 範囲内','検証 範囲外'];
+  fit.models.forEach((m,i)=>{
+    const row=document.createElement('tr'),formula=document.createElement('th');
+    row.setAttribute('role','row');formula.setAttribute('role','rowheader');formula.scope='row';formula.textContent=m.expr;
+    row.append(formula);
+    const {overall,inside,outside}=errors[i];
+    const cells=[pct(m.err),m.cost,comparisonPct(overall),comparisonPct(inside),comparisonPct(outside)];
+    cells.forEach((text,j)=>{
+      const td=document.createElement('td'),label=document.createElement('span');
+      td.setAttribute('role','cell');label.className='metric-label';label.setAttribute('aria-hidden','true');label.textContent=labels[j];
+      td.append(label,text);row.append(td);
+    });
     $('rank').append(row)
-  }
-  set('summary',sample.total+' 点の加速度から '+sample.n+' 点を使用。探索範囲は r = '+sample.rMin.toFixed(3)+'〜'+sample.rMax.toFixed(3)+'。検証用 '+held.length+' 点の加速度誤差は '+pct(validation.accelError)+'。');
+  });
+  set('summary',sample.total+' 点の加速度から '+sample.n+' 点を探索に使用。検証用 '+held.length+' 点で採用候補の加速度誤差は '+comparisonPct(validation.accelError)+'。');
+  set('radius-summary','学習した半径は r ≈ '+Number(minRadius.toPrecision(6))+'〜'+Number(maxRadius.toPrecision(6))+'（丸める前の両端を含む）。検証全体 '+held.length+' 点、範囲内 '+insideCount+' 点、範囲外 '+outsideCount+' 点。');
   set('cross','接線成分比の最大値は学習時 '+pct(sample.cross)+'、検証時 '+pct(validation.cross)+'。');
-  set('probe',probe?'上位 '+fit.probe.used+' 式の予測を比較し、食い違いが最大になる初速を選択。半径1での推定円軌道速度の '+Math.round(fit.probe.u*100)+'% で追加飛行し、位置誤差は '+pct(probe.error)+'。':current.source==='csv'?'CSV は持ち込んだ座標の検証のみです。':'追加試験に使える比較候補または軌道がありません。')
+  if(current.example){
+    set('probe','合成例の座標は x = A cos(t)、y = B sin(t) です。2回微分すると加速度は (−x, −y) なので、中心向きの大きさは a(r) = r です。学習誤差が小さい候補同士で範囲外の予測を比べてみましょう。');
+  }else{
+    set('probe',probe?'上位 '+fit.probe.used+' 式の予測を比較し、食い違いが最大になる初速を選択。半径1での推定円軌道速度の '+Math.round(fit.probe.u*100)+'% で追加飛行し、位置誤差は '+pct(probe.error)+'。':current.source==='csv'?'CSV は持ち込んだ座標の検証のみです。':'追加試験に使える比較候補または軌道がありません。')
+  }
 }
 async function solve(){
   stopJob();const id=epoch;message();show('correct',false);show('evidence',false);show('before',true);
@@ -1593,7 +1698,7 @@ async function solve(){
     if(sample.reason)throw Error(sample.reason);
     await waitFor(paused?10:1160);if(id!==epoch)return;
     working('solve','03  /  SYNTHESIZE','式を組む。','項を組み合わせ、実数の指数と係数を調整しています。','数式の探索',1.6);
-    stats([['距離の範囲',sample.rMin.toFixed(3)+' – '+sample.rMax.toFixed(3)],['探索に使用',sample.n+' 点']]);
+    stats([['探索に使う半径',sample.rows[0].r.toFixed(3)+' – '+sample.rows.at(-1).r.toFixed(3)],['探索に使用',sample.n+' 点']]);
     sounds.cue('solve');const machine=engine();running=machine;
     const reply=await machine.run({op:'fit',rows:sample.rows,isSim:sim});
     if(id!==epoch)return;fit=reply;
@@ -1681,6 +1786,7 @@ $('import').onclick=()=>changeRun(()=>{
   if(new Blob([$('paste').value]).size>2e6)throw Error('2 MB 以内の CSV を使ってください。');
   return loadCSV($('paste').value,+$('noise').value)
 });
+$('example').onclick=()=>changeRun(()=>({...loadCSV(exampleCSV(),+$('noise').value),example:true}));
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;$('paste').value='';
   if(f.size>2e6){e.target.value='';formError('2 MB 以内の CSV を選んでください。');return}
@@ -1690,7 +1796,7 @@ $('file').onchange=async e=>{
 $('export').onclick=()=>save(csvFrom(current),'hakushi-orbits.csv','text/csv');
 $('download').onclick=()=>{
   const payload={format:'HAKUSHI 2',source:current.source,noise:current.noise,training:sample.rows,candidates:fit.models,
-  tested:fit.count,validation:{acceleration:validation.accelError,position:validation.positionError,tangential:validation.cross},probe:probe&&{speedFactor:fit.probe.u,error:probe.error},accepted:ok,gatePlan:fit.plan,gateResult:trial&&{deltaDegrees:trial.delta,closest:trial.closest,passed:trial.pass},observations:[...current.tracks,current.test]};
+  tested:fit.count,validation:{acceleration:validation.accelError,position:validation.positionError,tangential:validation.cross,radiusComparison:validation.radiusComparison},probe:probe&&{speedFactor:fit.probe.u,error:probe.error},accepted:ok,gatePlan:fit.plan,gateResult:trial&&{deltaDegrees:trial.delta,closest:trial.closest,passed:trial.pass},observations:[...current.tracks,current.test]};
   save(JSON.stringify(payload,(_,v)=>typeof v==='number'&&!Number.isFinite(v)?'invalid':v,2),'hakushi-result.json','application/json')
 };
 $('top').onclick=scrollTop;
