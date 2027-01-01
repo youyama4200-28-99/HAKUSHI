@@ -182,6 +182,20 @@ test('invalid values and drawing faults clear the lab and leave exploration and 
   await page.locator('#areal summary').click();
   await expectStats(page, 256);
   await page.evaluate(() => {
+    const select = document.getElementById('areal-source');
+    for (const value of ['00', 'missing', '9']) select.add(new Option(value, value));
+    select.selectedIndex = -1;
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  assert.equal(await source(page).inputValue(), '');
+  await expectNoStats(page, /計算できません/);
+  for (const value of ['00', 'missing', '9']) {
+    await source(page).selectOption(value);
+    await expectNoStats(page, /計算できません/);
+  }
+  await source(page).selectOption('0');
+  await expectStats(page, 256);
+  await page.evaluate(() => {
     const options = document.getElementById('areal-step');
     options.add(new Option('Invalid', '5'));
   });
@@ -215,4 +229,59 @@ test('invalid values and drawing faults clear the lab and leave exploration and 
   await source(page).selectOption('0');
   await expectStats(page, 241);
   assert.equal(await page.locator('#areal-status').isVisible(), false);
+});
+
+test('canvas loss hides existing results until the latest selection can be drawn', async t => {
+  const page = await openPage(t);
+  await page.locator('#areal summary').click();
+  await source(page).selectOption('steady');
+  await expectStats(page, 256);
+
+  const canvas = page.locator('#areal-plot');
+  const defaultAllowed = await canvas.evaluate(element =>
+    element.dispatchEvent(new Event('contextlost', {cancelable: true})));
+  assert.equal(defaultAllowed, true);
+  await expectNoStats(page, /表示できません/);
+  await source(page).selectOption('speeding');
+  await step(page).selectOption('16');
+  await expectNoStats(page, /表示できません/);
+  await canvas.evaluate(element => element.dispatchEvent(new Event('contextrestored')));
+  const [, changingDeviation] = await expectStats(page, 241);
+  assert.ok(changingDeviation > 0.26);
+
+  const hasLostContext = await canvas.evaluate(element => {
+    const prototype = CanvasRenderingContext2D.prototype;
+    const isContextLost = prototype.isContextLost;
+    prototype.isContextLost = function () {
+      if (this.canvas.id === 'areal-plot') return window.arealLossMode === 'lost';
+      return isContextLost?.call(this) ?? false;
+    };
+    const stroke = prototype.stroke;
+    prototype.stroke = function (...args) {
+      if (this.canvas.id === 'areal-plot') {
+        if (window.arealLossMode === 'mid-draw') window.arealLossMode = 'lost';
+        if (window.arealLossMode === 'lost') return;
+      }
+      return stroke.apply(this, args);
+    };
+    window.arealLossMode = 'lost';
+    const context = element.getContext('2d');
+    return !!context && context.isContextLost();
+  });
+  assert.equal(hasLostContext, true);
+  await step(page).selectOption('4');
+  await expectNoStats(page, /表示できません/);
+  await page.evaluate(() => {window.arealLossMode = 'mid-draw';});
+  await source(page).selectOption('steady');
+  assert.equal(await page.evaluate(() => window.arealLossMode), 'lost');
+  await expectNoStats(page, /表示できません/);
+  await canvas.evaluate(element => {
+    window.arealLossMode = '';
+    element.dispatchEvent(new Event('contextrestored'));
+  });
+  const [mean, deviation] = await expectStats(page, 253);
+  assert.ok(Math.abs(mean - 8 * Math.sin(1 / 16)) < 1e-6);
+  assert.ok(deviation < 1e-12);
+  assert.equal(await page.locator('#areal-status').isVisible(), false);
+  assert.equal(await page.getByRole('button', {name: '法則を探す'}).isEnabled(), true);
 });

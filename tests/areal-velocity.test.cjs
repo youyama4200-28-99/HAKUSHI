@@ -79,6 +79,18 @@ test('the triangle alone cannot distinguish a counterclockwise three-quarter tur
   assert.equal(measure([start, end], 1).mean, -0.5);
 });
 
+test('the signed average retains a small remainder when larger rates cancel', () => {
+  const small = 2 ** -54;
+  const points = Array.from({length: 70}, (_, i) => ({t: i / 2, x: 1, y: 0}));
+  points[0].y = small;
+  points[3].y = 1;
+  const result = measure(points, 1);
+  assert.equal(result.intervals.length, 69);
+  assert.equal(result.mean, -small / 69);
+  points.forEach(point => {point.y *= -1;});
+  assert.equal(measure(points, 1).mean, small / 69);
+});
+
 test('measure the last available interval and retain tiny signed rates', () => {
   const points = Array.from({length: 17}, (_, i) => ({t: 8 + i / 8, x: 1, y: -i / 16}));
   const [{time, rate}] = measure(points, 16).intervals;

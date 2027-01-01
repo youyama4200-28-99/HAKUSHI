@@ -266,7 +266,7 @@ function measureArealVelocity(track,step){
     if(!p||![p.t,p.x,p.y].every(Number.isFinite)||(i>0&&p.t<=track[i-1].t))return null;
   }
   const intervals=[];
-  let sum=0,scale=0;
+  let sum=0,correction=0,scale=0;
   for(let i=0;i<track.length-step;i++){
     const a=track[i],b=track[i+step],elapsed=b.t-a.t;
     const twiceDuration=2*elapsed;
@@ -274,10 +274,13 @@ function measureArealVelocity(track,step){
     const time=a.t-track[0].t+elapsed/2;
     if(![rate,time,twiceDuration].every(Number.isFinite))return null;
     intervals.push({time,rate});
-    sum+=rate;
+    // Neumaier summation retains a small signed remainder when larger rates cancel.
+    const next=sum+rate;
+    correction+=Math.abs(sum)>=Math.abs(rate)?(sum-next)+rate:(rate-next)+sum;
+    sum=next;
     scale=Math.max(scale,Math.abs(rate));
   }
-  const mean=sum/intervals.length;
+  const mean=(sum+correction)/intervals.length;
   // Sum scaled squares so that tiny, nonzero deviations survive squaring.
   const squares=scale?intervals.reduce((s,{rate})=>s+(rate/scale-mean/scale)**2,0):0;
   const deviation=scale*Math.sqrt(squares/intervals.length);
@@ -1777,7 +1780,7 @@ cv.addEventListener('pointerleave',()=>gaze=null);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&off)sound();if(!document.hidden)paint()});
 window.addEventListener('pagehide',()=>{if(off)sound()});
 
-let arealTracks;
+let arealTracks,arealContextLost=false;
 function setArealTracks(tracks,source){
   if(arealTracks===tracks)return;
   arealTracks=tracks;
@@ -1792,7 +1795,7 @@ function arealNumber(value,digits=6){
 }
 function drawArealChart(canvas,intervals){
   const c=canvas.getContext('2d');
-  if(!c)throw Error('2D canvas unavailable');
+  if(!c||c.isContextLost?.())throw Error('2D canvas unavailable');
   const {width,height}=canvas;
   const left=120,right=width-27,top=18,bottom=height-45;
   c.clearRect(0,0,width,height);
@@ -1823,6 +1826,7 @@ function drawArealChart(canvas,intervals){
   c.setLineDash([6,4]);
   pen(c,left,y(0),right,y(0),ink,1.4);
   c.setLineDash([]);
+  if(arealContextLost||c.isContextLost?.())throw Error('2D canvas context lost');
 }
 function renderArealLab(){
   show('areal-chart',false);show('areal-stats',false);show('areal-status',false);show('areal-example',false);
@@ -1833,14 +1837,17 @@ function renderArealLab(){
     set('areal-example',speeding?'θ = t²/4。連続時間での面積速度は t/4 です。':'θ = t。連続時間での面積速度は 1/2 です。等速でも計算の丸めで標準偏差がわずかに残ることがあります。');
     show('areal-example',true);
   }
-  const track=demo?arealExample(speeding):arealTracks[Number(source)];
+  const track=demo?arealExample(speeding):arealTracks.find((_,i)=>String(i)===source);
   const result=measureArealVelocity(track,Number($('areal-step').value));
   if(!result){
     set('areal-status','面積速度を計算できません。観測点数・時刻・座標を確認するか、区間の長さを変えてください。');
     show('areal-status',true);
     return;
   }
-  try{drawArealChart($('areal-plot'),result.intervals)}
+  try{
+    if(arealContextLost)throw Error('2D canvas context lost');
+    drawArealChart($('areal-plot'),result.intervals);
+  }
   catch(_){
     set('areal-status','面積速度のグラフを表示できません。軌道か区間の長さを選び直してみてください。');
     show('areal-status',true);
@@ -1853,6 +1860,14 @@ function renderArealLab(){
 }
 $('areal').addEventListener('toggle',renderArealLab);
 $('areal-source').onchange=$('areal-step').onchange=renderArealLab;
+$('areal-plot').addEventListener('contextlost',()=>{
+  arealContextLost=true;
+  renderArealLab();
+});
+$('areal-plot').addEventListener('contextrestored',()=>{
+  arealContextLost=false;
+  renderArealLab();
+});
 loadArt();motion();resetData(current,serial);
 
 </script></body></html>
