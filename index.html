@@ -70,6 +70,14 @@ details[open] summary::after{content:'−'}summary:hover{color:#6d259f}
 .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;padding:4px 0 30px;font-size:15px}
 .body>*{min-width:0}.body h3{margin:1em 0 .45em;font-size:19px;letter-spacing:-.04em}.body h3:first-child{margin-top:0}
 .body p+p{margin-top:12px}.body p{line-height:1.84}.body code{font-size:14px;padding:.1em .24em;background:#e9e6d9;overflow-wrap:anywhere}
+#areal-form label{display:block;font-weight:800}
+#areal-form select{width:100%;margin:4px 0 14px}
+#areal-plot{display:block;width:100%;height:auto;background:#f3f0d4;border:1px solid #aba995}
+#areal-chart p{margin:6px 0 0}
+#areal-stats{margin:10px 0 0;border-top:1px solid #aba995}
+#areal-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid #aba995}
+#areal-stats dd{margin:0;text-align:right;font-weight:800;overflow-wrap:anywhere}
+#areal-status{color:#8a1f14;font-weight:800}
 .small{font-size:13px;line-height:1.7}.inputrow{align-items:stretch;gap:8px;margin:12px 0}.inputrow>*{min-width:0}
 input,textarea,select{color:var(--ink);background:white;min-height:43px;border:2px solid var(--ink);font-size:16px;padding:8px;max-width:100%;color-scheme:light}
 input[type=text],textarea{width:100%;font-family:var(--mono)}textarea{resize:vertical;display:block;margin-top:12px;min-height:106px}
@@ -207,10 +215,74 @@ body.still *{animation:none!important}
 <p>検証に通った式から発射速度と角度を計算します。星の半径は0.28、目標の最接近距離は中心から0.43、ゲート半径は0.005。近点と出発点それぞれの中心距離を固定し、偏角を積分して速度と発射角を求めます。出発後は仮想の星の力だけで飛びます。観測範囲の外で予測が崩れると、検証に通ってもゲートを外れます。</p>
 <p>データと整合する式は複数あり得ます。観測範囲や演算の制約を超えた普遍性は証明できません。眼と光条は演出で、軌道の座標は等縮尺です。</p></div>
 </div></details>
+<details id="areal"><summary data-n="04">同じ時間に掃く面積を比べる</summary>
+<div class="body">
+<div id="areal-form">
+<h3>原点から見た面積速度</h3>
+<label for="areal-source">観測する軌道</label>
+<select id="areal-source">
+<optgroup id="areal-training" label="学習用の軌道"></optgroup>
+<optgroup label="計算で作った例">
+<option value="steady">単位円・等速</option>
+<option value="speeding">単位円・だんだん速くなる</option>
+</optgroup>
+</select>
+<label for="areal-step">区間の長さ</label>
+<select id="areal-step"><option value="1">1 ステップ</option><option value="4">4 ステップ</option><option value="16">16 ステップ</option></select>
+<p id="areal-example" class="small" hidden></p>
+<p>原点へ向く力だけが働くと、同じ時間に同じ面積を掃きます。2つの単位円の例は同じ円弧をたどります。進む速さを変えると、面積速度はどう変わるでしょうか。</p>
+<p class="small">平滑化前の座標を使い、検証用に保留した点は除きます。原点と区間の両端が作る三角形の符号付き面積を、区間の時間で割ります。端点が反時計回りの向きなら正、時計回りなら負です。実際に半周を超えて1周未満回ると、三角形の符号は回転方向と逆になります。</p>
+</div>
+<div>
+<div id="areal-chart" hidden>
+<canvas id="areal-plot" width="460" height="242" role="img" aria-label="区間の中央時刻ごとの符号付き面積速度" aria-describedby="areal-axes"></canvas>
+<p class="small" id="areal-axes">横軸は最初の観測点を 0 とした区間の中央時刻。縦軸は符号付き面積速度（座標の単位² ÷ 時刻の単位）。破線は 0 です。</p>
+</div>
+<div role="status" aria-atomic="true">
+<p id="areal-status" hidden></p>
+<dl id="areal-stats" hidden>
+<div><dt>区間数</dt><dd class="mono" id="areal-count"></dd></div>
+<div><dt>符号付き平均</dt><dd class="mono" id="areal-mean"></dd></div>
+<div><dt>標準偏差（全区間）</dt><dd class="mono" id="areal-deviation"></dd></div>
+</dl>
+</div>
+<p class="small">三角形による近似なので、長い区間では円弧と弦の差が広がります。短い区間では小さな位置ノイズの影響が目立つことがあります。値がそろっても、力の法則までは一意に決まりません。</p>
+</div>
+</div></details>
 </section>
 <footer class="endbar"><span>HAKUSHI　/　02　　SYMBOLIC REGRESSION</span><button id="top">↑ 上へ</button></footer>
 </div><script>
 'use strict';
+function arealExample(speeding){
+  return Array.from({length:257},(_,i)=>{
+    const t=i/64,theta=speeding?t*t/4:t;
+    return {t,x:Math.cos(theta),y:Math.sin(theta)};
+  });
+}
+function measureArealVelocity(track,step){
+  if(![1,4,16].includes(step)||!Array.isArray(track)||track.length<=step)return null;
+  for(let i=0;i<track.length;i++){
+    const p=track[i];
+    if(!p||![p.t,p.x,p.y].every(Number.isFinite)||(i>0&&p.t<=track[i-1].t))return null;
+  }
+  const intervals=[];
+  let sum=0,scale=0;
+  for(let i=0;i<track.length-step;i++){
+    const a=track[i],b=track[i+step],elapsed=b.t-a.t;
+    const twiceDuration=2*elapsed;
+    const rate=(a.x*b.y-a.y*b.x)/twiceDuration;
+    const time=a.t-track[0].t+elapsed/2;
+    if(![rate,time,twiceDuration].every(Number.isFinite))return null;
+    intervals.push({time,rate});
+    sum+=rate;
+    scale=Math.max(scale,Math.abs(rate));
+  }
+  const mean=sum/intervals.length;
+  // Sum scaled squares so that tiny, nonzero deviations survive squaring.
+  const squares=scale?intervals.reduce((s,{rate})=>s+(rate/scale-mean/scale)**2,0):0;
+  const deviation=scale*Math.sqrt(squares/intervals.length);
+  return [mean,deviation].every(Number.isFinite)?{intervals,mean,deviation}:null;
+}
 // Central acceleration in 2D. Track coordinates are relative to the force center.
 // Use a constant RK4 substep within each orbit so changes to the mesh do not
 // introduce artificial kinks into the observed positions.
@@ -1520,6 +1592,7 @@ function resetData(d,id,goTop=false){
   stats([['探索用の観測',d.tracks.reduce((a,t)=>a+t.length,0)+' 点'],[d.split?'末尾30%を検証用に保留':'検証用の軌道を保留',d.test.length+' 点'],['位置ノイズ σ',d.noise?String(d.noise):'0']]);
   action('法則を探す','自分の式・CSV を試す');
   if(goTop){$('settings').open=false;scrollTop()}
+  setArealTracks(d.tracks,d.source);
 }
 function working(mode,txt,head,explain,legend,duration){
   phase(mode,txt,'working',legend,duration);set('verb',head);set('worknote',explain);
@@ -1703,6 +1776,83 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerleave',()=>gaze=null);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&off)sound();if(!document.hidden)paint()});
 window.addEventListener('pagehide',()=>{if(off)sound()});
+
+let arealTracks;
+function setArealTracks(tracks,source){
+  if(arealTracks===tracks)return;
+  arealTracks=tracks;
+  const group=$('areal-training');
+  group.label=source==='sim'?'仮想の星の学習用軌道':'CSV の学習用軌道';
+  group.replaceChildren(...tracks.map((_,i)=>new Option('学習用の軌道 '+(i+1),String(i))));
+  $('areal-source').selectedIndex=0;
+  renderArealLab();
+}
+function arealNumber(value,digits=6){
+  return String(+value.toPrecision(digits)).replace(/^-/,'−');
+}
+function drawArealChart(canvas,intervals){
+  const c=canvas.getContext('2d');
+  if(!c)throw Error('2D canvas unavailable');
+  const {width,height}=canvas;
+  const left=120,right=width-27,top=18,bottom=height-45;
+  c.clearRect(0,0,width,height);
+  c.setLineDash([]);
+  let low=0,high=0;
+  for(const {rate} of intervals){low=Math.min(low,rate);high=Math.max(high,rate)}
+  if(low===high){low=-1;high=1}
+  const scale=Math.max(-low,high),base=low/scale,span=high/scale-base;
+  const first=intervals[0].time,last=intervals.at(-1).time;
+  const x=time=>first===last?(left+right)/2:left+(right-left)*((time-first)/(last-first));
+  const y=rate=>bottom-(bottom-top)*((rate/scale-base)/span);
+  const ink='#10100f',grid='#aba995';
+  for(const rate of [low,high]){
+    pen(c,left,y(rate),right,y(rate),grid);
+    if(rate!==0)letter(c,arealNumber(rate,3),left-9,y(rate),18,ink,'right');
+  }
+  if(low===0||high===0||(y(0)-top>20&&bottom-y(0)>20))letter(c,'0',left-9,y(0),18,ink,'right');
+  for(const [fraction,align] of [[0,'left'],[.5,'center'],[1,'right']]){
+    if(first===last&&fraction!==.5)continue;
+    const position=left+(right-left)*fraction,time=first+(last-first)*fraction;
+    pen(c,position,top,position,bottom,grid);
+    letter(c,arealNumber(time,4),position,bottom+21,18,ink,align);
+  }
+  c.beginPath();
+  for(const point of intervals)c.lineTo(x(point.time),y(point.rate));
+  if(intervals.length===1)disk(c,x(first),y(intervals[0].rate),3.5,'#5d2a91');
+  else{c.strokeStyle='#5d2a91';c.lineWidth=3.5;c.stroke()}
+  c.setLineDash([6,4]);
+  pen(c,left,y(0),right,y(0),ink,1.4);
+  c.setLineDash([]);
+}
+function renderArealLab(){
+  show('areal-chart',false);show('areal-stats',false);show('areal-status',false);show('areal-example',false);
+  for(const id of ['areal-count','areal-mean','areal-deviation','areal-status','areal-example'])set(id,'');
+  if(!$('areal').open)return;
+  const source=$('areal-source').value,speeding=source==='speeding',demo=source==='steady'||speeding;
+  if(demo){
+    set('areal-example',speeding?'θ = t²/4。連続時間での面積速度は t/4 です。':'θ = t。連続時間での面積速度は 1/2 です。等速でも計算の丸めで標準偏差がわずかに残ることがあります。');
+    show('areal-example',true);
+  }
+  const track=demo?arealExample(speeding):arealTracks[Number(source)];
+  const result=measureArealVelocity(track,Number($('areal-step').value));
+  if(!result){
+    set('areal-status','面積速度を計算できません。観測点数・時刻・座標を確認するか、区間の長さを変えてください。');
+    show('areal-status',true);
+    return;
+  }
+  try{drawArealChart($('areal-plot'),result.intervals)}
+  catch(_){
+    set('areal-status','面積速度のグラフを表示できません。軌道か区間の長さを選び直してみてください。');
+    show('areal-status',true);
+    return;
+  }
+  set('areal-count',String(result.intervals.length));
+  set('areal-mean',arealNumber(result.mean));
+  set('areal-deviation',arealNumber(result.deviation));
+  show('areal-chart',true);show('areal-stats',true);
+}
+$('areal').addEventListener('toggle',renderArealLab);
+$('areal-source').onchange=$('areal-step').onchange=renderArealLab;
 loadArt();motion();resetData(current,serial);
 
 </script></body></html>
